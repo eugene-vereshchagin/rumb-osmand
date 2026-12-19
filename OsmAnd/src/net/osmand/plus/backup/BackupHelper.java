@@ -1,5 +1,6 @@
 package net.osmand.plus.backup;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.plus.backup.ExportBackupTask.APPROXIMATE_FILE_SIZE_BYTES;
 
 import android.annotation.SuppressLint;
@@ -231,6 +232,7 @@ public class BackupHelper {
 	}
 
 	public boolean isRegistered() {
+		if (Rumb.CLOUD_DISABLED) return false; // rumb: облака OsmAnd нет
 		return !Algorithms.isEmpty(getDeviceId()) && !Algorithms.isEmpty(getAccessToken());
 	}
 

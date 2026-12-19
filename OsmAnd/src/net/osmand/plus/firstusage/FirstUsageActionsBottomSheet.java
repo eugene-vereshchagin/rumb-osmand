@@ -1,5 +1,6 @@
 package net.osmand.plus.firstusage;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.plus.firstusage.FirstUsageAction.RESTORE_FROM_CLOUD;
 import static net.osmand.plus.firstusage.FirstUsageAction.RESTORE_FROM_FILE;
 import static net.osmand.plus.firstusage.FirstUsageAction.SELECT_STORAGE_FOLDER;
@@ -28,6 +29,7 @@ public class FirstUsageActionsBottomSheet extends BaseFirstUsageBottomSheet {
 
 	@Override
 	protected void setupItems(@NonNull ViewGroup container) {
+		if (!Rumb.CLOUD_DISABLED) // rumb: облака OsmAnd нет
 		container.addView(createItemView(getString(R.string.restore_from_osmand_cloud), R.drawable.ic_action_restore, view -> {
 			processActionClick(RESTORE_FROM_CLOUD);
 			dismiss();

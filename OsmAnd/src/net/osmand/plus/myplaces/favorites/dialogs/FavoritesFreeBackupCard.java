@@ -1,5 +1,6 @@
 package net.osmand.plus.myplaces.favorites.dialogs;
 
+import net.osmand.plus.rumb.Rumb;
 import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
@@ -47,6 +48,6 @@ public class FavoritesFreeBackupCard extends BaseCard {
 		boolean backupAvailable = InAppPurchaseUtils.isBackupAvailable(app);
 		boolean registered = app.getBackupHelper().isRegistered();
 		boolean dismissed = app.getSettings().FAVORITES_FREE_ACCOUNT_CARD_DISMISSED.get();
-		return hasFavorites && !backupAvailable && !registered && !dismissed;
+		return !Rumb.CLOUD_DISABLED && hasFavorites && !backupAvailable && !registered && !dismissed;
 	}
 }

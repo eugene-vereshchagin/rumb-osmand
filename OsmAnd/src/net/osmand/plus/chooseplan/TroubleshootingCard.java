@@ -1,5 +1,6 @@
 package net.osmand.plus.chooseplan;
 
+import net.osmand.plus.rumb.Rumb;
 import android.graphics.Typeface;
 import android.text.Spannable;
 import android.text.SpannableString;
@@ -50,7 +51,7 @@ public class TroubleshootingCard extends BaseCard {
 			notifyCardPressed();
 			AuthorizeFragment.showInstance(activity.getSupportFragmentManager(), LoginDialogType.SIGN_UP);
 		});
-		boolean showPromoCodeBtn = !Version.isGooglePlayEnabled();
+		boolean showPromoCodeBtn = !Rumb.CLOUD_DISABLED && !Version.isGooglePlayEnabled(); // rumb
 		AndroidUiHelper.updateVisibility(redeemPromoCode, showPromoCodeBtn);
 		AndroidUiHelper.updateVisibility(view.findViewById(R.id.redeem_promo_code_divider), showPromoCodeBtn);
 	}

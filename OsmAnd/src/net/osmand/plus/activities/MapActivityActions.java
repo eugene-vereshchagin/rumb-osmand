@@ -1,5 +1,6 @@
 package net.osmand.plus.activities;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.aidlapi.OsmAndCustomizationConstants.*;
 import static net.osmand.plus.widgets.ctxmenu.ViewCreator.PROFILES_CHOSEN_PROFILE_TAG;
 import static net.osmand.plus.widgets.ctxmenu.ViewCreator.PROFILES_CONTROL_BUTTON_TAG;
@@ -459,6 +460,7 @@ public class MapActivityActions extends MapActions {
 					R.drawable.ic_action_folder_osm_notes, DRAWER_OSM_EDITS_ID);
 		}
 
+		if (!Rumb.CLOUD_DISABLED) // rumb: облака OsmAnd нет
 		adapter.addItem(new ContextMenuItem(DRAWER_BACKUP_RESTORE_ID)
 				.setTitleId(R.string.backup_and_restore, activity)
 				.setIcon(R.drawable.ic_action_cloud_upload)

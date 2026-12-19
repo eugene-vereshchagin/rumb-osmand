@@ -1,5 +1,6 @@
 package net.osmand.plus.settings.fragments;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.plus.utils.UiUtilities.CompoundButtonType.TOOLBAR;
 
 import android.content.Context;
@@ -318,7 +319,7 @@ public class ConfigureProfileFragment extends BaseSettingsFragment implements Co
 	private void setupFreeFavoritesBackupCard() {
 		boolean available = InAppPurchaseUtils.isBackupAvailable(app);
 		boolean isRegistered = app.getBackupHelper().isRegistered();
-		boolean shouldShowFreeBackupCard = !available && !isRegistered
+		boolean shouldShowFreeBackupCard = !Rumb.CLOUD_DISABLED && !available && !isRegistered // rumb
 				&& !app.getSettings().CONFIGURE_PROFILE_FREE_ACCOUNT_CARD_DISMISSED.get();
 		Preference freeBackupCard = findPreference("free_favorites_backup_card");
 		if (freeBackupCard != null) {

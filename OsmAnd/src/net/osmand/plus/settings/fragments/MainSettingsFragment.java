@@ -1,5 +1,6 @@
 package net.osmand.plus.settings.fragments;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.plus.backup.ui.BackupUiUtils.getLastBackupTimeDescription;
 import static net.osmand.plus.importfiles.ImportType.SETTINGS;
 import static net.osmand.plus.profiles.SelectProfileBottomSheet.PROFILES_LIST_UPDATED_ARG;
@@ -191,6 +192,10 @@ public class MainSettingsFragment extends BaseSettingsFragment implements OnSele
 	private void setupBackupAndRestorePref() {
 		Preference backupSettings = findPreference(BACKUP_AND_RESTORE);
 		backupSettings.setIcon(getContentIcon(R.drawable.ic_action_cloud_upload));
+		if (Rumb.CLOUD_DISABLED) { // rumb: облака OsmAnd нет
+			backupSettings.setVisible(false);
+			return;
+		}
 
 		if (app.getBackupHelper().isRegistered()) {
 			String time = getLastBackupTimeDescription(app, "");

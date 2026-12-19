@@ -1,5 +1,6 @@
 package net.osmand.plus.myplaces.tracks.dialogs;
 
+import net.osmand.plus.rumb.Rumb;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -120,6 +121,6 @@ public class TracksFreeBackupCard extends BaseCard {
 		boolean hasTracks = !Algorithms.isEmpty(rootFolder.getFlattenedTrackItems());
 		boolean backupAvailable = InAppPurchaseUtils.isBackupAvailable(app);
 		boolean dismissed = app.getSettings().TRACKS_FREE_ACCOUNT_CARD_DISMISSED.get();
-		return hasTracks && !backupAvailable && !dismissed;
+		return !Rumb.CLOUD_DISABLED && hasTracks && !backupAvailable && !dismissed;
 	}
 }

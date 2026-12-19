@@ -1,5 +1,6 @@
 package net.osmand.plus.myplaces.favorites.dialogs;
 
+import net.osmand.plus.rumb.Rumb;
 import static android.view.Gravity.CENTER;
 import static net.osmand.data.PointDescription.POINT_TYPE_MAP_MARKER;
 import static net.osmand.plus.OsmAndLocationProvider.OsmAndCompassListener;
@@ -175,7 +176,7 @@ public class FavoritesTreeFragment extends OsmandExpandableListFragment implemen
 			View dividerView = inflater.inflate(R.layout.list_item_divider, null, false);
 			boolean available = InAppPurchaseUtils.isBackupAvailable(app);
 			boolean isRegistered = app.getBackupHelper().isRegistered();
-			if (!available && !isRegistered && !app.getSettings().FAVORITES_FREE_ACCOUNT_CARD_DISMISSED.get()) {
+			if (!Rumb.CLOUD_DISABLED && !available && !isRegistered && !app.getSettings().FAVORITES_FREE_ACCOUNT_CARD_DISMISSED.get()) { // rumb
 				freeFavoritesBackupCardDivider = inflater.inflate(R.layout.list_item_divider, listView, false);
 				listView.addHeaderView(freeFavoritesBackupCardDivider, null, false);
 				freeFavoritesBackupCard = inflater.inflate(R.layout.free_backup_card, listView, false);

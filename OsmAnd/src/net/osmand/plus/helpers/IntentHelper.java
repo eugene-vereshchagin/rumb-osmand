@@ -1,5 +1,6 @@
 package net.osmand.plus.helpers;
 
+import net.osmand.plus.rumb.Rumb;
 import static net.osmand.data.PointDescription.POINT_TYPE_POI;
 import static net.osmand.plus.backup.BackupListeners.OnRegisterDeviceListener;
 import static net.osmand.plus.configmap.tracks.TracksTabsFragment.CALLING_FRAGMENT_TAG;
@@ -279,6 +280,7 @@ public class IntentHelper {
 	}
 
 	private void registerDevice(@NonNull String token) {
+		if (Rumb.CLOUD_DISABLED) return; // rumb: облака OsmAnd нет
 		AuthorizeFragment fragment = mapActivity.getFragmentsHelper().getFragment(AuthorizeFragment.TAG);
 		if (fragment != null && fragment.getDialogType() == LoginDialogType.VERIFY_EMAIL) {
 			fragment.setToken(token);
@@ -899,6 +901,7 @@ public class IntentHelper {
 				clearIntent(intent);
 			}
 			if (intent.hasExtra(BackupAuthorizationFragment.OPEN_BACKUP_AUTH)) {
+				if (!Rumb.CLOUD_DISABLED) // rumb: облака OsmAnd нет
 				BackupAuthorizationFragment.showInstance(mapActivity.getSupportFragmentManager());
 				clearIntent(intent);
 			}

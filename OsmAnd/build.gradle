@@ -103,6 +103,11 @@ android {
 			java.srcDirs = ["src-huawei", "src-nogplay"]
 			manifest.srcFile "AndroidManifest-huawei.xml"
 		}
+		// rumb: своя версия форка (как androidFull, но свой applicationId — ставится рядом с OsmAnd)
+		rumb {
+			java.srcDirs = ["src-google", "src-osmand", "src-nogplay"]
+			manifest.srcFile "AndroidManifest-rumb.xml"
+		}
 
 		legacy {
 			jniLibs.srcDirs = ["libc++"]
@@ -147,6 +152,15 @@ android {
 			applicationId "net.osmand.huawei"
 			resValue "string", "app_name", "OsmAnd"
 			resValue "string", "app_edition", ""
+		}
+
+		// rumb: своя версия форка. minSdk 26 — для JGit 7 (java.nio.file); магнитола — Android 10–11
+		rumb {
+			dimension "version"
+			applicationId "net.osmand.rumb"
+			minSdkVersion 26
+			resValue "string", "app_name", "Rumb"
+			resValue "string", "app_edition", System.getenv("APP_EDITION") ? System.getenv("APP_EDITION") : ""
 		}
 
         // Build that includes 3D OpenGL release

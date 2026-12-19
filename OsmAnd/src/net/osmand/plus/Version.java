@@ -173,7 +173,8 @@ public class Version {
 	}
 
 	public static boolean isDeveloperBuild(@NonNull OsmandApplication app) {
-		return getAppName(app).contains("~");
+		// rumb: сборка форка — как «OsmAnd~» (GPL-сборка со всеми возможностями), без «~» в имени
+		return getAppName(app).contains("~") || net.osmand.plus.rumb.Rumb.isRumbBuild();
 	}
 
 	public static boolean isTripltekBuild() {

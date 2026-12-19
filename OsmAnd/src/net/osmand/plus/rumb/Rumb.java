@@ -12,6 +12,11 @@ public final class Rumb {
 	 */
 	public static final boolean CLOUD_DISABLED = true;
 
+	/** Своя версия форка (flavor «rumb»), а не сборка upstream из этой же ветки. */
+	public static boolean isRumbBuild() {
+		return "rumb".equals(net.osmand.plus.BuildConfig.FLAVOR_version);
+	}
+
 	private Rumb() {
 	}
 }

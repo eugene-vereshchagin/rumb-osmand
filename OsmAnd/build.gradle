@@ -105,7 +105,8 @@ android {
 		}
 		// rumb: своя версия форка (как androidFull, но свой applicationId — ставится рядом с OsmAnd)
 		rumb {
-			java.srcDirs = ["src-google", "src-osmand", "src-nogplay"]
+			// src-rumb — наш код, которому нужен rumb-core (только в этой версии)
+			java.srcDirs = ["src-google", "src-osmand", "src-nogplay", "src-rumb"]
 			manifest.srcFile "AndroidManifest-rumb.xml"
 		}
 
@@ -291,6 +292,9 @@ dependencies {
 	gplayFullImplementation 'com.android.installreferrer:installreferrer:2.2'
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+
+	// rumb: формат данных и синхронизация (точки, треки, хранилище-git на JGit) — ../rumb-core
+	rumbImplementation "rumb:rumb-core"
 }
 
 afterEvaluate {

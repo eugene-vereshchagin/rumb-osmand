@@ -319,6 +319,7 @@ public class OsmandApplication extends MultiDexApplication {
 
 		SearchUICore.setDebugMode(PluginsHelper.isDevelopment());
 		BackupHelper.DEBUG = PluginsHelper.isDevelopment();
+		net.osmand.plus.rumb.Rumb.onCreateApplication(this); // rumb: своё при запуске (rumb-core)
 	}
 
 	/**

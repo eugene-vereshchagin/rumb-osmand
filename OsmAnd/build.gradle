@@ -108,6 +108,8 @@ android {
 			// src-rumb — наш код, которому нужен rumb-core (только в этой версии)
 			java.srcDirs = ["src-google", "src-osmand", "src-nogplay", "src-rumb"]
 			manifest.srcFile "AndroidManifest-rumb.xml"
+			// res-rumb — свои ресурсы поверх общих (значок: rumb-scripts/make-icon.py)
+			res.srcDirs = ["res-rumb"]
 		}
 
 		legacy {

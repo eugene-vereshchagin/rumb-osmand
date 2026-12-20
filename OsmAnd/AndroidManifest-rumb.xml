@@ -10,5 +10,12 @@
             android:name="androidx.core.content.FileProvider"
             android:authorities="net.osmand.rumb.fileprovider"
             tools:replace="android:authorities"/>
+
+        <!-- Самопроверка rumb-core на устройстве: adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest
+             DUMP есть у adb shell, у обычных приложений его нет. -->
+        <receiver
+            android:name="net.osmand.plus.rumb.RumbSelfTest"
+            android:exported="true"
+            android:permission="android.permission.DUMP"/>
     </application>
 </manifest>

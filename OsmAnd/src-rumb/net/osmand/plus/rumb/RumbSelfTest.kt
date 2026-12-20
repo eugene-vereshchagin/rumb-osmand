@@ -20,21 +20,52 @@ import java.io.File
  * Всё — в своей папке files/rumb-selftest, данные приложения не трогает.
  *
  * adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest [--es https <адрес>]
+ * Хранилище с ПК папкой (tar в files/rumb/store), затем … --ez reindex true.
+ * Или голый репозиторий в files/rumb/seed.git, затем … --es clone <путь к нему>.
  */
 class RumbSelfTest : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
 		if (!net.osmand.plus.BuildConfig.DEBUG) return
 		val https = intent.getStringExtra("https")
+		val seed = intent.getStringExtra("clone")
+		val reindex = intent.getBooleanExtra("reindex", false)
 		val done = goAsync()
 		Thread {
 			try {
-				run(context.filesDir, https)
+				when {
+					seed != null -> cloneStore(context.filesDir, File(seed))
+					reindex -> reindex(context.filesDir)
+					else -> run(context.filesDir, https)
+				}
 			} catch (t: Throwable) {
 				Log.e(TAG, "FAIL необработанное: $t", t)
 			} finally {
 				done.finish()
 			}
 		}.start()
+	}
+
+	/**
+	 * Хранилище приложения клоном из [seed] (голый репозиторий, положенный по adb в папку
+	 * приложения): индекс git — свой, родной для устройства. Только если хранилища ещё нет.
+	 */
+	private fun cloneStore(files: File, seed: File) {
+		val dir = File(files, "rumb/store")
+		if (dir.exists()) { Log.e(TAG, "FAIL клон: $dir уже есть"); return }
+		val t0 = System.currentTimeMillis()
+		StoreSync.clone(seed.absolutePath, dir, keepRemote = false)
+		seed.deleteRecursively()
+		File(files, "rumb/favorites-base.json").delete()
+		DataStore.open(dir).use { s -> Log.i(TAG, "OK   клон: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)") }
+	}
+
+	/** Хранилище скопировано с ПК папкой: обновить индекс git (один раз). */
+	private fun reindex(files: File) {
+		val t0 = System.currentTimeMillis()
+		DataStore.open(File(files, "rumb/store")).use { s ->
+			s.refreshIndex()
+			Log.i(TAG, "OK   индекс обновлён (${System.currentTimeMillis() - t0} мс), коммитов в истории: ${s.history(5).size}+")
+		}
 	}
 
 	private fun run(files: File, https: String?) {

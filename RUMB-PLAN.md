@@ -120,12 +120,17 @@ README: изменения применяются через внутренни�
     `deleteFavourite(p, save, journal)`, `ensureFavoriteGroup`, `saveCurrentPointsIntoFile`;
   - наш `id` точки — расширение GPX `rumb:id` в `FavouritePoint.amenityExtensions` (OsmAnd
     сохраняет неизвестные расширения);
-  - статус ↔ форма значка (`BackgroundType`: circle / square / octagon), как в rumb-core
-    `PointStatus`.
+  - статус ↔ форма значка (`BackgroundType`), как в rumb-core `PointStatus` (20.12.2026):
+    круг — по умолчанию, квадрат — «был», восьмиугольник — особая, руками; форма пишется у
+    каждой точки (форма группы не наследуется);
+  - точки трека (`source.trackId`) — обычное избранное; в GPX трека, который кладём в OsmAnd,
+    их `<wpt>` не писать, чтобы на карте не было двойных.
 - Треки:
   - файлы — в папке треков OsmAnd; учёт через `track/helpers/GpxDbHelper` (`add`, `rename`,
     `remove`, `updateDataItem`), показанные треки — через `GpxSelectionHelper`;
   - имя и папка — из `tracks/<id>.json`, файл — `<имя>.gpx`, пробелы не портить.
+  - начало и конец трека — свои понятные значки, как на десктопе (зелёный «▶», клетчатый
+    финиш): значки OsmAnd автору непонятны.
 - В обратную сторону: слушатели `FavoritesListener` и сохранение трека
   (`plugins/monitoring/SavingTrackHelper`) → запись в `DataStore` → локальный коммит.
 - Защита (README, «Автосинхронизация»):

@@ -174,9 +174,12 @@ android {
 			dimension "version"
 			applicationId "net.osmand.rumb"
 			minSdkVersion 26
-			// rumb: своя нумерация версий, общая с десктопом
-			versionCode 1
-			versionName "0.1.0"
+			// rumb: своя нумерация версий, общая с десктопом — файл VERSION проекта rumb (../rumb/VERSION):
+			// «0.2.0-dev» — в работе, «0.2.0» — выпуск; versionCode = 10000·X + 100·Y + Z
+			def rumbVersion = rootProject.file("../rumb/VERSION").text.trim()
+			def rumbNums = rumbVersion.takeWhile { it != '-' as char }.tokenize('.').collect { it as int }
+			versionCode rumbNums[0] * 10000 + rumbNums[1] * 100 + rumbNums[2]
+			versionName rumbVersion
 			resValue "string", "app_name", "Rumb"
 			resValue "string", "app_edition", System.getenv("APP_EDITION") ? System.getenv("APP_EDITION") : ""
 		}

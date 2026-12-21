@@ -1,8 +1,5 @@
 package net.osmand.plus.rumb
 
-import android.app.Activity
-import android.app.Application
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -22,32 +19,17 @@ import java.util.concurrent.TimeUnit
  * сам — по времени изменения.
  *
  * Когда: после открытия хранилища, при каждом выходе приложения на экран (могли подложить файл)
- * и уходе с экрана (записанный трек, переименования и удаления в «Мои места»).
+ * и уходе с экрана (записанный трек, переименования и удаления в «Мои места») — см. [RumbCore].
  */
 class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile: File) {
 	private val main = Handler(Looper.getMainLooper())
 	private val bridge = TracksBridge(store, app.getAppPath(IndexConstants.GPX_INDEX_DIR), baseFile, OsmAndFiles())
 	private val delayed = Runnable { RumbCore.worker.execute { sync() } }
-	/** Окна на экране (кроме открытых до запуска моста: их закрытие просто не найдётся). */
-	private val started = HashSet<Activity>()
-
 	@Volatile var lastResult: String = "ещё не было"
 		private set
 
-	fun start() {
-		main.post {
-			app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-				override fun onActivityStarted(a: Activity) { if (started.isEmpty() && started.add(a)) schedule(DELAY_MS) else started.add(a) }
-				override fun onActivityStopped(a: Activity) { started.remove(a); if (started.isEmpty()) schedule(0) }
-				override fun onActivityCreated(a: Activity, b: Bundle?) {}
-				override fun onActivityResumed(a: Activity) {}
-				override fun onActivityPaused(a: Activity) {}
-				override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
-				override fun onActivityDestroyed(a: Activity) {}
-			})
-			schedule(0)
-		}
-	}
+	/** Первая сверка; дальше — по поводам из [RumbCore] (выход на экран и уход с него). */
+	fun start() = schedule(0)
 
 	fun schedule(delayMs: Long) {
 		main.removeCallbacks(delayed)
@@ -85,6 +67,5 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 
 	companion object {
 		private const val TAG = "RumbTracks"
-		private const val DELAY_MS = 2000L
 	}
 }

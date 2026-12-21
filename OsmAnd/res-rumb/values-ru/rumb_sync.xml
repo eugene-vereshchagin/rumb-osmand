@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: экран «Синхронизация» (src-rumb/.../RumbSyncActivity.kt) -->
+<resources>
+	<string name="rumb_sync">Синхронизация</string>
+	<string name="rumb_sync_now">Синхронизировать</string>
+	<string name="rumb_sync_pause">Пауза до лучших времён</string>
+	<string name="rumb_sync_resume">Снять паузу</string>
+	<string name="rumb_sync_auto">Обмениваться самому: при открытии, закрытии и появлении сети</string>
+	<string name="rumb_sync_running">Синхронизация…</string>
+	<string name="rumb_sync_never">Ещё не синхронизировано</string>
+	<string name="rumb_sync_ago">Синхронизировано %s</string>
+	<string name="rumb_sync_just_now">Синхронизировано только что</string>
+	<string name="rumb_sync_ahead">Изменений ждут отправки: %d</string>
+	<string name="rumb_sync_paused">Пауза: автообмена нет</string>
+	<string name="rumb_sync_error">Ошибка: %s</string>
+	<string name="rumb_sync_no_store">Данных ещё нет. Укажите репозиторий и токен — они загрузятся.</string>
+	<string name="rumb_sync_no_remote">Репозиторий не подключён.</string>
+	<string name="rumb_sync_held">С сервера пришло удаление: точек %1$d, треков %2$d. Принять?</string>
+	<string name="rumb_sync_accept">Принять удаления</string>
+	<string name="rumb_sync_reject">Не принимать (пауза)</string>
+	<string name="rumb_sync_conflict">Одни и те же записи изменены здесь и на сервере: %d. Чью версию оставить?</string>
+	<string name="rumb_sync_mine">Оставить мою</string>
+	<string name="rumb_sync_theirs">Взять с сервера</string>
+	<string name="rumb_sync_repo">Репозиторий</string>
+	<string name="rumb_sync_repo_hint">https://github.com/вы/rumb-data</string>
+	<string name="rumb_sync_token_hint">Токен: ghp_… или github_pat_…</string>
+	<string name="rumb_sync_token_saved">Токен сохранён (пусто — оставить его)</string>
+	<string name="rumb_sync_new_token">Создать токен</string>
+	<string name="rumb_sync_connect">Подключить</string>
+	<string name="rumb_sync_disconnect">Отключить</string>
+	<string name="rumb_sync_connected">Подключено</string>
+	<string name="rumb_sync_note">Только приватный репозиторий GitHub: точки и треки — история перемещений. Токен хранится только в этом приложении.</string>
+	<string name="rumb_sync_bridges">Избранное: %1$s\nТреки: %2$s</string>
+</resources>

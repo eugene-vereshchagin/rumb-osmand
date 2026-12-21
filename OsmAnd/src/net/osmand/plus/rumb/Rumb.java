@@ -43,6 +43,25 @@ public final class Rumb {
 		}
 	}
 
+	/** Пункт главного меню «Синхронизация» (на месте облака): заголовок, null — не своя версия. */
+	@androidx.annotation.Nullable
+	public static String syncMenuTitle(@NonNull android.content.Context ctx) {
+		if (!isRumbBuild()) {
+			return null;
+		}
+		int id = ctx.getResources().getIdentifier("rumb_sync", "string", ctx.getPackageName());
+		if (id == 0) {
+			id = ctx.getResources().getIdentifier("rumb_sync", "string", "net.osmand.plus");
+		}
+		return id != 0 ? ctx.getString(id) : null;
+	}
+
+	/** Открыть «Синхронизацию» (экран — в src-rumb, отсюда виден только по имени). */
+	public static void openSync(@NonNull android.app.Activity activity) {
+		activity.startActivity(new android.content.Intent()
+				.setClassName(activity, "net.osmand.plus.rumb.RumbSyncActivity"));
+	}
+
 	private Rumb() {
 	}
 }

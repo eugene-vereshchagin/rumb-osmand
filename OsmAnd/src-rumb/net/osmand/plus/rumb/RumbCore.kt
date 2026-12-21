@@ -1,5 +1,8 @@
 package net.osmand.plus.rumb
 
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
 import android.util.Log
 import net.osmand.plus.OsmandApplication
 import osmand.model.PointStatus
@@ -23,33 +26,65 @@ object RumbCore {
 		private set
 	@Volatile var tracks: TracksSync? = null
 		private set
+	lateinit var sync: RumbSync
+		private set
 
-	/** Поток мостов: точки и треки сверяются по очереди (хранилище читается без блокировок). */
+	/** Поток мостов и обмена: всё с хранилищем — по очереди (оно читается без блокировок). */
 	val worker: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "rumb-bridge") }
 
-	/** При запуске приложения (из [Rumb.onCreateApplication]). */
+	/** Окна на экране: приложение вышло на экран — пусто → одно, ушло — одно → пусто. */
+	private val started = HashSet<Activity>()
+
+	/** При запуске приложения (из [Rumb.onCreateApplication], главный поток). */
 	@JvmStatic
 	fun init(app: OsmandApplication) {
 		// AWT на Android нет: фото к точкам сжимает платформа
 		Photos.codec = AndroidImageCodec
-		val root = File(app.filesDir, "rumb")
-		val dir = File(root, "store")
-		if (!File(dir, ".git").isDirectory) {
-			Log.i(TAG, "хранилища нет ($dir) — мост не запущен")
+		sync = RumbSync(app).also { it.start() }
+		app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+			override fun onActivityStarted(a: Activity) { if (started.isEmpty()) onForeground(); started.add(a) }
+			override fun onActivityStopped(a: Activity) { started.remove(a); if (started.isEmpty()) onBackground() }
+			override fun onActivityCreated(a: Activity, b: Bundle?) {}
+			override fun onActivityResumed(a: Activity) {}
+			override fun onActivityPaused(a: Activity) {}
+			override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+			override fun onActivityDestroyed(a: Activity) {}
+		})
+		if (!File(sync.storeDir, ".git").isDirectory) {
+			Log.i(TAG, "хранилища нет (${sync.storeDir}) — мосты не запущены, подключение — «Синхронизация»")
 			return
 		}
-		Thread({
-			try {
-				val t0 = System.currentTimeMillis()
-				val s = DataStore.open(dir)
-				store = s
-				Log.i(TAG, "хранилище: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)")
-				favorites = FavoritesSync(app, s, File(root, "favorites-base.json")).also { it.start() }
-				tracks = TracksSync(app, s, File(root, "tracks-base.json")).also { it.start() }
-			} catch (t: Throwable) {
-				Log.e(TAG, "хранилище не открылось", t)
-			}
-		}, "rumb-open").start()
+		worker.execute { openStore(app) }
+	}
+
+	/** Открыть хранилище и запустить мосты (при запуске или после подключения клоном). */
+	@Synchronized
+	fun openStore(app: OsmandApplication) {
+		if (store != null) return
+		try {
+			val t0 = System.currentTimeMillis()
+			val s = DataStore.open(sync.storeDir)
+			store = s
+			Log.i(TAG, "хранилище: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)")
+			val root = sync.storeDir.parentFile!!
+			favorites = FavoritesSync(app, s, File(root, "favorites-base.json")).also { it.start() }
+			tracks = TracksSync(app, s, File(root, "tracks-base.json")).also { it.start() }
+			sync.schedule(5000)
+		} catch (t: Throwable) {
+			Log.e(TAG, "хранилище не открылось", t)
+		}
+	}
+
+	/** Вышли на экран: могли подложить файлы треков, на сервере — новое. */
+	private fun onForeground() {
+		tracks?.schedule(2000)
+		sync.schedule(4000)
+	}
+
+	/** Ушли с экрана: записанный трек, правки в «Моих местах» — в хранилище и на сервер. */
+	private fun onBackground() {
+		tracks?.schedule(0)
+		sync.schedule(1000)
 	}
 
 	/** Статус точки по форме значка OsmAnd (circle / square / octagon), как в rumb-core. */

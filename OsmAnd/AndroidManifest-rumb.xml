@@ -17,5 +17,12 @@
             android:name="net.osmand.plus.rumb.RumbSelfTest"
             android:exported="true"
             android:permission="android.permission.DUMP"/>
+
+        <!-- «Синхронизация» — на месте облака OsmAnd (пункт главного меню, Rumb.openSync) -->
+        <activity
+            android:name="net.osmand.plus.rumb.RumbSyncActivity"
+            android:exported="false"
+            android:label="@string/rumb_sync"
+            android:windowSoftInputMode="adjustResize"/>
     </application>
 </manifest>

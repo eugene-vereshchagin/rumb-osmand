@@ -474,6 +474,17 @@ public class MapActivityActions extends MapActions {
 					return true;
 				}));
 
+		String rumbSync = Rumb.syncMenuTitle(activity); // rumb: «Синхронизация» на месте облака
+		if (rumbSync != null) {
+			adapter.addItem(new ContextMenuItem("drawer_rumb_sync_id")
+					.setTitle(rumbSync)
+					.setIcon(R.drawable.ic_action_update)
+					.setListener((uiAdapter, view, item, isChecked) -> {
+						Rumb.openSync(activity);
+						return true;
+					}));
+		}
+
 		adapter.addItem(new ContextMenuItem(DRAWER_SEARCH_ID)
 				.setTitleId(R.string.search_button, activity)
 				.setIcon(R.drawable.ic_action_search_dark)

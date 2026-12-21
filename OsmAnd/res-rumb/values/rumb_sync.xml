@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: экран «Синхронизация» (src-rumb/.../RumbSyncActivity.kt) -->
+<resources>
+	<string name="rumb_sync">Sync</string>
+	<string name="rumb_sync_now">Sync now</string>
+	<string name="rumb_sync_pause">Pause until better times</string>
+	<string name="rumb_sync_resume">Resume</string>
+	<string name="rumb_sync_auto">Exchange automatically: on open, on close and when the network appears</string>
+	<string name="rumb_sync_running">Syncing…</string>
+	<string name="rumb_sync_never">Not synced yet</string>
+	<string name="rumb_sync_ago">Synced %s</string>
+	<string name="rumb_sync_just_now">Synced just now</string>
+	<string name="rumb_sync_ahead">Changes waiting to be sent: %d</string>
+	<string name="rumb_sync_paused">Paused: no automatic exchange</string>
+	<string name="rumb_sync_error">Error: %s</string>
+	<string name="rumb_sync_no_store">No data yet. Enter your repository and token to get it.</string>
+	<string name="rumb_sync_no_remote">The repository is not connected.</string>
+	<string name="rumb_sync_held">The server deletes points: %1$d, tracks: %2$d. Accept?</string>
+	<string name="rumb_sync_accept">Accept deletions</string>
+	<string name="rumb_sync_reject">Do not accept (pause)</string>
+	<string name="rumb_sync_conflict">The same records were changed here and on the server: %d. Which version to keep?</string>
+	<string name="rumb_sync_mine">Keep mine</string>
+	<string name="rumb_sync_theirs">Take from server</string>
+	<string name="rumb_sync_repo">Repository</string>
+	<string name="rumb_sync_repo_hint">https://github.com/you/rumb-data</string>
+	<string name="rumb_sync_token_hint">Token: ghp_… or github_pat_…</string>
+	<string name="rumb_sync_token_saved">Token saved (leave empty to keep it)</string>
+	<string name="rumb_sync_new_token">Create token</string>
+	<string name="rumb_sync_connect">Connect</string>
+	<string name="rumb_sync_disconnect">Disconnect</string>
+	<string name="rumb_sync_connected">Connected</string>
+	<string name="rumb_sync_note">Private GitHub repositories only: points and tracks are your movement history. The token is stored only in this app.</string>
+	<string name="rumb_sync_bridges">Favorites: %1$s\nTracks: %2$s</string>
+</resources>

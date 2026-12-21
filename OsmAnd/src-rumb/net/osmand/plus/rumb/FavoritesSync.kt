@@ -56,6 +56,9 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 		main.postDelayed(delayed, delayMs)
 	}
 
+	/** Сверка сейчас — из потока мостов (перед обменом с сервером и после него). */
+	fun syncNow() = runCatching { sync() }.onFailure { Log.e(TAG, "сверка", it) }
+
 	/** Одна сверка (в потоке моста). */
 	private fun sync() {
 		val t0 = System.currentTimeMillis()

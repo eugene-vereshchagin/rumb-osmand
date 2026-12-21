@@ -154,11 +154,16 @@ README: изменения применяются через внутренни�
 
 Осталось: треки; свойства групп из OsmAnd в хранилище; вопрос человеку при остановке.
 
-Хранилище на телефоне для проверки — копия с ПК: папкой (tar в `files/rumb/store`, затем
-`RumbSelfTest --ez reindex true`). Клон через JGit на телефоне падает: `NullPointerException:
-Inflater has been closed` в `InflaterCache` (FetchProcess → BatchRefUpdate → Pack.load), на
-хранилище 370 МБ; на маленьком — работает. Разобрать до шага 4: получение с GitHub идёт тем же
-путём. Подозрение — большие объекты (GPX до 70 МБ, `streamFileThreshold`).
+Хранилище на телефон для проверки — копией с ПК папкой (tar в `files/rumb/store`, затем
+`RumbSelfTest --ez reindex true`) или клоном: голый репозиторий в `files/rumb/seed.git`
+(`adb push` теряет пустые `refs/heads`, `refs/tags` — создать), затем `--es clone <путь>`; если
+хранилище уже есть — клон во временную папку, проверка. Клон хранилища целиком — 60 с.
+
+JGit на Android: `InflaterCache` заменён своим (без кэша) — `src-rumb/org/eclipse/jgit/lib`, а из
+jar JGit исходный вырезан (`jgitForAndroid` в `OsmAnd/build.gradle`). Причина: на Android
+`InflaterInputStream.close()` закрывает и чужой Inflater, а JGit после чтения большого объекта
+(больше 50 МБ, у нас GPX до 72 МБ) возвращает его в кэш — следующее чтение падало с
+`Inflater has been closed`. При обновлении JGit — версия в `build.gradle` та же, что в rumb-core.
 
 Xiaomi: первая установка по adb часто отменяется (`INSTALL_FAILED_USER_RESTRICTED`) — повторять
 и проверять `dumpsys package net.osmand.rumb | grep lastUpdateTime`. После `force-stop` MIUI не

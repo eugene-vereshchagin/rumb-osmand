@@ -269,6 +269,21 @@ configurations {
 configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
 	exclude group: 'net.sf.kxml', module: 'kxml2'
 }
+// rumb: JGit на Android — без своего InflaterCache (замена — в src-rumb); версия — как в rumb-core
+configurations {
+	jgitJar
+}
+configurations.matching { it.name.startsWith('rumb') && it.name.endsWith('RuntimeClasspath') }.configureEach {
+	exclude group: 'org.eclipse.jgit', module: 'org.eclipse.jgit'
+}
+tasks.register('jgitForAndroid', Jar) {
+	archiveFileName = 'jgit-for-android.jar'
+	destinationDirectory = layout.buildDirectory.dir('jgit')
+	from({ zipTree(configurations.jgitJar.singleFile) }) {
+		exclude 'org/eclipse/jgit/lib/InflaterCache.class'
+		exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+	}
+}
 tasks.register('kxml2WithoutXmlPull', Jar) {
 	archiveFileName = 'kxml2-without-xmlpull.jar'
 	destinationDirectory = layout.buildDirectory.dir('kxml2')
@@ -297,6 +312,15 @@ dependencies {
 
 	// rumb: формат данных и синхронизация (точки, треки, хранилище-git на JGit) — ../rumb-core
 	rumbImplementation "rumb:rumb-core"
+	// rumb: JGit без InflaterCache — своя замена в src-rumb/org/eclipse/jgit/lib (почему — там)
+	jgitJar('org.eclipse.jgit:org.eclipse.jgit:7.8.1.202611041320-r') {
+		transitive = false
+	}
+	rumbRuntimeOnly files(tasks.named('jgitForAndroid'))
+	// и то, что JGit тянет сам (исключение модуля убирает и их)
+	rumbRuntimeOnly 'com.googlecode.javaewah:JavaEWAH:1.2.3'
+	rumbRuntimeOnly 'org.slf4j:slf4j-api:2.0.18'
+	rumbRuntimeOnly 'commons-codec:commons-codec:1.22.1'
 }
 
 afterEvaluate {

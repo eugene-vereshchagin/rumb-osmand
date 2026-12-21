@@ -21,7 +21,8 @@ import java.io.File
  *
  * adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest [--es https <адрес>]
  * Хранилище с ПК папкой (tar в files/rumb/store), затем … --ez reindex true.
- * Или голый репозиторий в files/rumb/seed.git, затем … --es clone <путь к нему>.
+ * Или голый репозиторий в files/rumb/seed.git, затем … --es clone <путь к нему>
+ * (если хранилище уже есть — клон во временную папку, проверка).
  */
 class RumbSelfTest : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
@@ -50,13 +51,14 @@ class RumbSelfTest : BroadcastReceiver() {
 	 * приложения): индекс git — свой, родной для устройства. Только если хранилища ещё нет.
 	 */
 	private fun cloneStore(files: File, seed: File) {
-		val dir = File(files, "rumb/store")
-		if (dir.exists()) { Log.e(TAG, "FAIL клон: $dir уже есть"); return }
+		// хранилище уже есть — проверка: клон во временную папку, потом удаляется
+		val trial = File(files, "rumb/store").exists()
+		val dir = if (trial) File(files, "rumb-selftest/clone").apply { deleteRecursively() } else File(files, "rumb/store")
 		val t0 = System.currentTimeMillis()
 		StoreSync.clone(seed.absolutePath, dir, keepRemote = false)
+		DataStore.open(dir).use { s -> Log.i(TAG, "OK   клон${if (trial) " (проверка)" else ""}: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)") }
 		seed.deleteRecursively()
-		File(files, "rumb/favorites-base.json").delete()
-		DataStore.open(dir).use { s -> Log.i(TAG, "OK   клон: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)") }
+		if (trial) dir.deleteRecursively() else File(files, "rumb/favorites-base.json").delete()
 	}
 
 	/** Хранилище скопировано с ПК папкой: обновить индекс git (один раз). */

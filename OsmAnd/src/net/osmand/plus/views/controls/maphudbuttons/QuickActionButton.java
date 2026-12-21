@@ -39,7 +39,9 @@ public class QuickActionButton extends MapButton {
 
 		setOnClickListener(v -> {
 			mapActivity.getFragmentsHelper().dismissCardDialog();
-			if (!buttonState.isDefaultButton() && buttonState.isSingleAction()) {
+			// rumb: быстрая отметка — сразу, даже на стандартной кнопке (без панели действий)
+			if (buttonState.isSingleAction() && (!buttonState.isDefaultButton()
+					|| net.osmand.plus.rumb.Rumb.isInstantAction(buttonState.getQuickActions().get(0)))) {
 				layer.setSelectedButton(this, false);
 				List<QuickAction> actions = buttonState.getQuickActions();
 				layer.onActionSelected(actions.get(0), null, false);

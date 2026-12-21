@@ -92,4 +92,9 @@ public final class Rumb {
 
 	private Rumb() {
 	}
+
+	/** Действие без панели и вопросов: быстрая отметка места (RumbMarkAction, id 9001). */
+	public static boolean isInstantAction(@androidx.annotation.Nullable net.osmand.plus.quickaction.QuickAction action) {
+		return action != null && action.getType() == 9001;
+	}
 }

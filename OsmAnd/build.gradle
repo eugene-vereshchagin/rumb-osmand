@@ -31,6 +31,18 @@ android {
 			keyPassword "android"
 		}
 
+		// rumb: ключ выпусков Rumb — вне репозитория: ~/.config/rumb/android-signing.properties
+		// (storeFile, password, alias). Без него выпуск подписывается отладочным ключом.
+		rumbRelease {
+			def f = new File(System.getProperty("user.home"), ".config/rumb/android-signing.properties")
+			def p = new Properties()
+			if (f.exists()) f.withInputStream { p.load(it) }
+			storeFile file(p.getProperty("storeFile", "../keystores/debug.keystore"))
+			storePassword p.getProperty("password", "android")
+			keyAlias p.getProperty("alias", "androiddebugkey")
+			keyPassword p.getProperty("password", "android")
+		}
+
 		publishing {
 			storeFile file("/var/lib/jenkins/osmand_key")
 			storePassword System.getenv("OSMAND_APK_PASSWORD")
@@ -162,6 +174,9 @@ android {
 			dimension "version"
 			applicationId "net.osmand.rumb"
 			minSdkVersion 26
+			// rumb: своя нумерация версий, общая с десктопом
+			versionCode 1
+			versionName "0.1.0"
 			resValue "string", "app_name", "Rumb"
 			resValue "string", "app_edition", System.getenv("APP_EDITION") ? System.getenv("APP_EDITION") : ""
 		}
@@ -181,7 +196,8 @@ android {
 			signingConfig signingConfigs.development
 		}
 		release {
-			signingConfig signingConfigs.publishing
+			// rumb: выпуски Rumb — своим ключом
+			signingConfig gradle.startParameter.taskRequests.toString().toLowerCase().contains("rumb") ? signingConfigs.rumbRelease : signingConfigs.publishing
 			// R8 stops on classes the HMS SDK references but does not ship, so huawei builds go without it, as before 5.4
 			minifyEnabled !gradle.startParameter.taskRequests.toString().toLowerCase().contains("huawei")
 			shrinkResources false

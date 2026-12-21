@@ -23,7 +23,9 @@ import java.util.concurrent.TimeUnit
  */
 class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile: File) {
 	private val main = Handler(Looper.getMainLooper())
-	private val bridge = TracksBridge(store, app.getAppPath(IndexConstants.GPX_INDEX_DIR), baseFile, OsmAndFiles())
+	private val tracksDir = app.getAppPath(IndexConstants.GPX_INDEX_DIR)
+	private val bridge = TracksBridge(store, tracksDir, baseFile, OsmAndFiles())
+	private val observers = ArrayList<android.os.FileObserver>()
 	private val delayed = Runnable { RumbCore.worker.execute { sync() } }
 	@Volatile var lastResult: String = "ещё не было"
 		private set
@@ -34,6 +36,39 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 	fun schedule(delayMs: Long) {
 		main.removeCallbacks(delayed)
 		main.postDelayed(delayed, delayMs)
+	}
+
+	/**
+	 * Пока приложение на экране — следить за папкой треков (inotify, без опроса): подложили,
+	 * переименовали или удалили GPX — сверка через 3 с. Свои записи моста тоже будят, но
+	 * повторная сверка пустая (доли секунды) и дальше ничего не пишет.
+	 */
+	fun watch() {
+		unwatch()
+		val mask = android.os.FileObserver.CLOSE_WRITE or android.os.FileObserver.MOVED_TO or android.os.FileObserver.MOVED_FROM or
+			android.os.FileObserver.DELETE or android.os.FileObserver.CREATE
+		val dirs = tracksDir.walkTopDown().onEnter { !it.name.startsWith(".") }.filter { it.isDirectory }.toList()
+		synchronized(observers) {
+			for (d in dirs) {
+				@Suppress("DEPRECATION")
+				val o = object : android.os.FileObserver(d.path, mask) {
+					override fun onEvent(event: Int, path: String?) {
+						if (path == null || path.startsWith(".rumb-") || path.endsWith(".tmp")) return
+						val isDir = File(d, path).isDirectory
+						if (!isDir && !path.endsWith(".gpx", ignoreCase = true)) return
+						if (isDir && event and android.os.FileObserver.CREATE != 0) main.post { if (observers.isNotEmpty()) watch() }
+						schedule(3000)
+					}
+				}
+				o.startWatching()
+				observers += o
+			}
+		}
+	}
+
+	fun unwatch() = synchronized(observers) {
+		observers.forEach { it.stopWatching() }
+		observers.clear()
 	}
 
 	/** Одна сверка (в потоке моста). */

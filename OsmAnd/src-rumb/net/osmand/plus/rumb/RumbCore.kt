@@ -74,7 +74,11 @@ object RumbCore {
 			Log.i(TAG, "хранилище: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)")
 			val root = sync.storeDir.parentFile!!
 			favorites = FavoritesSync(app, s, File(root, "favorites-base.json")).also { it.start() }
-			tracks = TracksSync(app, s, File(root, "tracks-base.json")).also { it.start() }
+			tracks = TracksSync(app, s, File(root, "tracks-base.json")).also { t ->
+				t.start()
+				// приложение уже на экране (хранилище открылось позже) — следить сразу
+				android.os.Handler(android.os.Looper.getMainLooper()).post { if (started.isNotEmpty()) t.watch() }
+			}
 			sync.schedule(5000)
 		} catch (t: Throwable) {
 			Log.e(TAG, "хранилище не открылось", t)
@@ -84,11 +88,13 @@ object RumbCore {
 	/** Вышли на экран: могли подложить файлы треков, на сервере — новое. */
 	private fun onForeground() {
 		tracks?.schedule(2000)
+		tracks?.watch()
 		sync.schedule(4000)
 	}
 
 	/** Ушли с экрана: записанный трек, правки в «Моих местах» — в хранилище и на сервер. */
 	private fun onBackground() {
+		tracks?.unwatch()
 		tracks?.schedule(0)
 		sync.schedule(1000)
 	}

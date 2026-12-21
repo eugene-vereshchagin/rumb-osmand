@@ -44,6 +44,10 @@ class RumbSyncActivity : AppCompatActivity() {
 	private lateinit var connect: Button
 	private lateinit var disconnect: Button
 	private lateinit var connectError: TextView
+	private lateinit var deviceName: EditText
+	private lateinit var saveSettings: Button
+	private lateinit var settingsStatus: TextView
+	private lateinit var restoreList: LinearLayout
 	private val refresh = { render() }
 	private val tick = object : Runnable { override fun run() { render(); status.postDelayed(this, 30_000) } }
 
@@ -92,6 +96,17 @@ class RumbSyncActivity : AppCompatActivity() {
 		col.addView(disconnect, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
 		col.addView(text(13f).apply { setText(R.string.rumb_sync_note); alpha = 0.7f })
 
+		// настройки этого устройства — в settings/<устройство>/ хранилища (шаг 7)
+		col.addView(text(18f).apply { setText(R.string.rumb_settings); setPadding(0, dp(20), 0, dp(4)) })
+		col.addView(text(13f).apply { setText(R.string.rumb_settings_note); alpha = 0.7f })
+		deviceName = EditText(this).apply { setHint(R.string.rumb_settings_device); isSingleLine = true; setText(RumbCore.settings.device) }
+		col.addView(deviceName, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+		saveSettings = button(R.string.rumb_settings_save) { doSaveSettings() }
+		col.addView(saveSettings, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+		settingsStatus = text(14f); col.addView(settingsStatus)
+		restoreList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+		col.addView(restoreList)
+
 		val scroll = ScrollView(this).apply { addView(col) }
 		// Android 15 рисует под системными панелями — отступы от них
 		ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
@@ -123,6 +138,36 @@ class RumbSyncActivity : AppCompatActivity() {
 			if (err != null) { connectError.text = err; connectError.visibility = View.VISIBLE }
 			else token.setText("")
 		}
+	}
+
+	private fun doSaveSettings() {
+		val name = deviceName.text.toString().trim()
+		if (name.isNotEmpty()) RumbCore.settings.device = name
+		deviceName.setText(RumbCore.settings.device)
+		saveSettings.isEnabled = false
+		settingsStatus.setText(R.string.rumb_sync_running)
+		RumbCore.settings.save { err ->
+			saveSettings.isEnabled = true
+			settingsStatus.text = err?.let { getString(R.string.rumb_sync_error, it) } ?: getString(R.string.rumb_settings_saved, RumbCore.settings.device)
+			render()
+		}
+	}
+
+	private fun doRestore(from: String) {
+		androidx.appcompat.app.AlertDialog.Builder(this)
+			.setTitle(getString(R.string.rumb_settings_restore, from))
+			.setMessage(R.string.rumb_settings_restore_confirm)
+			.setNegativeButton(android.R.string.cancel, null)
+			.setPositiveButton(android.R.string.ok) { _, _ ->
+				settingsStatus.setText(R.string.rumb_sync_running)
+				RumbCore.settings.restore(from) { err, restart ->
+					settingsStatus.text = when {
+						err != null -> getString(R.string.rumb_sync_error, err)
+						restart -> getString(R.string.rumb_settings_restored_restart, from)
+						else -> getString(R.string.rumb_settings_restored, from)
+					}
+				}
+			}.show()
 	}
 
 	private fun render() {
@@ -158,6 +203,15 @@ class RumbSyncActivity : AppCompatActivity() {
 		token.setHint(if (sync.token != null) R.string.rumb_sync_token_saved else R.string.rumb_sync_token_hint)
 		disconnect.visibility = if (connected) View.VISIBLE else View.GONE
 		connect.isEnabled = !sync.running
+
+		saveSettings.isEnabled = RumbCore.store != null
+		val devices = RumbCore.settings.devices()
+		if (restoreList.childCount != devices.size || restoreList.tag != devices) {
+			restoreList.removeAllViews(); restoreList.tag = devices
+			devices.forEach { d -> restoreList.addView(Button(this).apply { text = getString(R.string.rumb_settings_restore, d); setOnClickListener { doRestore(d) } }) }
+		}
+		if (settingsStatus.text.isNullOrEmpty() && RumbCore.settings.lastSaved > 0)
+			settingsStatus.text = getString(R.string.rumb_settings_saved_at, DateUtils.getRelativeTimeSpanString(RumbCore.settings.lastSaved))
 
 		when {
 			held != null -> {

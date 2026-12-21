@@ -30,6 +30,8 @@ object RumbCore {
 		private set
 	lateinit var visits: RumbVisits
 		private set
+	lateinit var settings: RumbSettings
+		private set
 
 	/** Поток мостов и обмена: всё с хранилищем — по очереди (оно читается без блокировок). */
 	val worker: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "rumb-bridge") }
@@ -44,6 +46,7 @@ object RumbCore {
 		Photos.codec = AndroidImageCodec
 		sync = RumbSync(app).also { it.start() }
 		visits = RumbVisits(app)
+		settings = RumbSettings(app)
 		app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
 			override fun onActivityStarted(a: Activity) { if (started.isEmpty()) onForeground(); started.add(a) }
 			override fun onActivityStopped(a: Activity) { started.remove(a); if (started.isEmpty()) onBackground() }

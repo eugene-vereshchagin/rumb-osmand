@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: настройки устройства в репозитории (src-rumb/.../RumbSettings.kt) -->
+<resources>
+	<string name="rumb_settings">Settings of this device</string>
+	<string name="rumb_settings_note">OsmAnd settings go to the repository folder settings/&lt;device&gt;/: profiles, quick actions, own styles and routing, history. Passwords, tokens and logins are not saved; maps — only a list. A new device is restored from any folder.</string>
+	<string name="rumb_settings_device">Device name</string>
+	<string name="rumb_settings_save">Save settings to repository</string>
+	<string name="rumb_settings_saved">Saved to settings/%s</string>
+	<string name="rumb_settings_saved_at">Last saved %s</string>
+	<string name="rumb_settings_restore">Restore from “%s”</string>
+	<string name="rumb_settings_restore_confirm">OsmAnd settings on this device will be replaced by the saved ones. Points and tracks are not affected.</string>
+	<string name="rumb_settings_restored">Restored from “%s”</string>
+	<string name="rumb_settings_restored_restart">Restored from “%s”. Restart the app to apply everything.</string>
+</resources>

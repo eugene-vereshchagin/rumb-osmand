@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: быстрая отметка (src-rumb/.../RumbMarkAction.kt) -->
+<resources>
+	<string name="rumb_mark">Mark place (GPS)</string>
+	<string name="rumb_mark_desc">The point is placed at your GPS position, not at the map center, without questions. Fix time, accuracy and altitude go to the point log.</string>
+	<string name="rumb_mark_preset_phone">Quick from phone</string>
+	<string name="rumb_mark_preset_car">Quick from car head unit</string>
+	<string name="rumb_mark_group">Group</string>
+	<string name="rumb_mark_status">Status</string>
+	<string name="rumb_mark_status_none">No status</string>
+	<string name="rumb_mark_status_verified">Been there</string>
+	<string name="rumb_mark_status_scouting">Needs scouting</string>
+	<string name="rumb_mark_name">Mark %s</string>
+	<string name="rumb_mark_done">Marked: %1$s (accuracy %2$d m)</string>
+	<string name="rumb_mark_done_noacc">Marked: %s</string>
+	<string name="rumb_mark_no_gps">No fresh GPS position — nothing marked</string>
+</resources>

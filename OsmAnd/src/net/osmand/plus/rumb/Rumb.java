@@ -43,6 +43,22 @@ public final class Rumb {
 		}
 	}
 
+	/**
+	 * Свои быстрые действия (из {@code MapButtonsHelper.updateActionTypes}): «Отметить место (GPS)».
+	 * Код — в src-rumb, отсюда виден только по имени.
+	 */
+	public static void addQuickActionTypes(@NonNull java.util.List<net.osmand.plus.quickaction.QuickActionType> types) {
+		if (!isRumbBuild()) {
+			return;
+		}
+		try {
+			types.add((net.osmand.plus.quickaction.QuickActionType) Class.forName("net.osmand.plus.rumb.RumbMarkAction")
+					.getField("TYPE").get(null));
+		} catch (Exception e) {
+			LOG.error("rumb: RumbMarkAction", e);
+		}
+	}
+
 	/** Пункт главного меню «Синхронизация» (на месте облака): заголовок, null — не своя версия. */
 	@androidx.annotation.Nullable
 	public static String syncMenuTitle(@NonNull android.content.Context ctx) {

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: быстрая отметка (src-rumb/.../RumbMarkAction.kt) -->
+<resources>
+	<string name="rumb_mark">Отметить место (GPS)</string>
+	<string name="rumb_mark_desc">Точка ставится по GPS, а не по центру карты, без вопросов. Время фикса, точность и высота — в журнал точки.</string>
+	<string name="rumb_mark_preset_phone">Быстро с телефона</string>
+	<string name="rumb_mark_preset_car">Быстро с магнитолы</string>
+	<string name="rumb_mark_group">Группа</string>
+	<string name="rumb_mark_status">Статус</string>
+	<string name="rumb_mark_status_none">Без статуса</string>
+	<string name="rumb_mark_status_verified">Был</string>
+	<string name="rumb_mark_status_scouting">Разведать</string>
+	<string name="rumb_mark_name">Отметка %s</string>
+	<string name="rumb_mark_done">Отмечено: %1$s (точность %2$d м)</string>
+	<string name="rumb_mark_done_noacc">Отмечено: %s</string>
+	<string name="rumb_mark_no_gps">Нет свежего места GPS — отметка не поставлена</string>
+</resources>

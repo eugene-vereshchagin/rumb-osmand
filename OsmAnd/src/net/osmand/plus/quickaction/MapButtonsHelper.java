@@ -348,6 +348,7 @@ public class MapButtonsHelper {
 	public void updateActionTypes() {
 		List<QuickActionType> allTypes = new ArrayList<>();
 		allTypes.add(FavoriteAction.TYPE);
+		net.osmand.plus.rumb.Rumb.addQuickActionTypes(allTypes); // rumb: «Отметить место (GPS)»
 		allTypes.add(GPXAction.TYPE);
 		allTypes.add(MarkerAction.TYPE);
 		allTypes.add(RouteAction.TYPE);

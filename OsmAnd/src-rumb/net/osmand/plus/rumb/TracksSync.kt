@@ -44,6 +44,7 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 			lastResult = r.toString()
 			if (r.tooManyDeletes > 0) Log.w(TAG, "$r — нужно решение")
 			else Log.i(TAG, "$r (${System.currentTimeMillis() - t0} мс)")
+			if (r.newTracks.isNotEmpty()) RumbCore.visits.onNewTracks(r.newTracks)
 		} catch (t: Throwable) {
 			lastResult = "ошибка: $t"
 			Log.e(TAG, "сверка треков", t)

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: «Был тут?» (src-rumb/.../RumbVisitsActivity.kt) -->
+<resources>
+	<string name="rumb_visits">Был тут?</string>
+	<string name="rumb_visits_notify">Мест, мимо которых прошёл трек: %d. Отметить?</string>
+	<string name="rumb_visits_found">Предложений: %d. Уверенные отмечены.</string>
+	<string name="rumb_visits_none">Спрашивать нечего: у записанных треков новых мест нет.</string>
+	<string name="rumb_visits_checking">Проверка треков: %1$d из %2$d…</string>
+	<string name="rumb_visits_apply">Отметить выбранные</string>
+	<string name="rumb_visits_log_only">Только в журнал, статус не менять</string>
+	<string name="rumb_visits_reject">Не был (больше не спрашивать)</string>
+	<string name="rumb_visits_check_all">Проверить все треки</string>
+	<string name="rumb_visits_only_log">запись в журнал</string>
+	<string name="rumb_visits_near">в %1$s</string>
+	<string name="rumb_visits_stay">пробыл %1$s</string>
+	<string name="rumb_visits_log">Был рядом: в %1$s</string>
+	<string name="rumb_visits_log_stay">Был рядом: в %1$s, пробыл %2$s</string>
+	<string name="rumb_m">%d м</string>
+	<string name="rumb_km">%s км</string>
+	<string name="rumb_min">%d мин</string>
+	<string name="rumb_h_min">%1$d ч %2$d мин</string>
+	<string name="rumb_status_planned">планировал</string>
+	<string name="rumb_status_verified">был</string>
+	<string name="rumb_status_scouting">разведать</string>
+	<string name="rumb_status_archived">архив</string>
+</resources>

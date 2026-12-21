@@ -474,13 +474,12 @@ public class MapActivityActions extends MapActions {
 					return true;
 				}));
 
-		String rumbSync = Rumb.syncMenuTitle(activity); // rumb: «Синхронизация» на месте облака
-		if (rumbSync != null) {
-			adapter.addItem(new ContextMenuItem("drawer_rumb_sync_id")
-					.setTitle(rumbSync)
-					.setIcon(R.drawable.ic_action_update)
+		for (String[] rumbItem : Rumb.menuItems(activity)) { // rumb: «Синхронизация» (на месте облака), «Был тут?»
+			adapter.addItem(new ContextMenuItem(rumbItem[2])
+					.setTitle(rumbItem[0])
+					.setIcon(rumbItem[2].contains("sync") ? R.drawable.ic_action_update : R.drawable.ic_action_favorite)
 					.setListener((uiAdapter, view, item, isChecked) -> {
-						Rumb.openSync(activity);
+						Rumb.open(activity, rumbItem[1]);
 						return true;
 					}));
 		}

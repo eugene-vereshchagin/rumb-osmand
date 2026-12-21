@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- rumb: «Был тут?» (src-rumb/.../RumbVisitsActivity.kt) -->
+<resources>
+	<string name="rumb_visits">Been here?</string>
+	<string name="rumb_visits_notify">Places you passed by: %d. Mark them?</string>
+	<string name="rumb_visits_found">Suggestions: %d. Confident ones are checked.</string>
+	<string name="rumb_visits_none">Nothing to ask: no new places along recorded tracks.</string>
+	<string name="rumb_visits_checking">Checking tracks: %1$d of %2$d…</string>
+	<string name="rumb_visits_apply">Mark checked</string>
+	<string name="rumb_visits_log_only">Log only, keep status</string>
+	<string name="rumb_visits_reject">Was not there (do not ask again)</string>
+	<string name="rumb_visits_check_all">Check all tracks</string>
+	<string name="rumb_visits_only_log">log entry</string>
+	<string name="rumb_visits_near">%1$s away</string>
+	<string name="rumb_visits_stay">stayed %1$s</string>
+	<string name="rumb_visits_log">Was nearby: %1$s away</string>
+	<string name="rumb_visits_log_stay">Was nearby: %1$s away, stayed %2$s</string>
+	<string name="rumb_m">%d m</string>
+	<string name="rumb_km">%s km</string>
+	<string name="rumb_min">%d min</string>
+	<string name="rumb_h_min">%1$d h %2$d min</string>
+	<string name="rumb_status_planned">planned</string>
+	<string name="rumb_status_verified">been</string>
+	<string name="rumb_status_scouting">needs scouting</string>
+	<string name="rumb_status_archived">archive</string>
+</resources>

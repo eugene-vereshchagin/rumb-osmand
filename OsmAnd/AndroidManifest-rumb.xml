@@ -24,5 +24,11 @@
             android:exported="false"
             android:label="@string/rumb_sync"
             android:windowSoftInputMode="adjustResize"/>
+
+        <!-- «Был тут?» — предложения по записанным трекам (пункт меню, уведомление) -->
+        <activity
+            android:name="net.osmand.plus.rumb.RumbVisitsActivity"
+            android:exported="false"
+            android:label="@string/rumb_visits"/>
     </application>
 </manifest>

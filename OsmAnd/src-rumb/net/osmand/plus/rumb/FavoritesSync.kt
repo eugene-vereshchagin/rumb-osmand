@@ -16,7 +16,6 @@ import osmand.model.bridge.FavoritesBridge
 import osmand.model.store.DataStore
 import java.io.File
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 /**
@@ -30,7 +29,7 @@ import java.util.concurrent.TimeUnit
  */
 class FavoritesSync(private val app: OsmandApplication, private val store: DataStore, private val baseFile: File) {
 	private val helper: FavouritesHelper get() = app.favoritesHelper
-	private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "rumb-favorites") }
+	private val worker get() = RumbCore.worker
 	private val main = Handler(Looper.getMainLooper())
 	private val delayed = Runnable { worker.execute { runCatching { sync() }.onFailure { Log.e(TAG, "сверка", it) } } }
 

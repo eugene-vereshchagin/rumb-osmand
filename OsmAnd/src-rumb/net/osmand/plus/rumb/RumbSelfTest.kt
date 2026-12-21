@@ -21,6 +21,7 @@ import java.io.File
  *
  * adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest [--es https <адрес>]
  * Хранилище с ПК папкой (tar в files/rumb/store), затем … --ez reindex true.
+ * Сверка треков сейчас: … --ez tracks true.
  * Или голый репозиторий в files/rumb/seed.git, затем … --es clone <путь к нему>
  * (если хранилище уже есть — клон во временную папку, проверка).
  */
@@ -30,12 +31,15 @@ class RumbSelfTest : BroadcastReceiver() {
 		val https = intent.getStringExtra("https")
 		val seed = intent.getStringExtra("clone")
 		val reindex = intent.getBooleanExtra("reindex", false)
+		val tracks = intent.getBooleanExtra("tracks", false)
 		val done = goAsync()
 		Thread {
 			try {
 				when {
 					seed != null -> cloneStore(context.filesDir, File(seed))
 					reindex -> reindex(context.filesDir)
+					tracks -> RumbCore.tracks?.let { t -> RumbCore.worker.submit { t.sync() }.get(); Log.i(TAG, "OK   треки: ${t.lastResult}") }
+						?: Log.e(TAG, "FAIL треки: мост не запущен")
 					else -> run(context.filesDir, https)
 				}
 			} catch (t: Throwable) {

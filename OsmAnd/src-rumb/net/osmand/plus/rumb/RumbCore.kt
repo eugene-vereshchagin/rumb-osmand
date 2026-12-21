@@ -6,10 +6,13 @@ import osmand.model.PointStatus
 import osmand.model.store.DataStore
 import osmand.model.store.Photos
 import java.io.File
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Связь с rumb-core (формат данных и синхронизация). Только во flavor «rumb».
- * Хранилище — files/rumb/store (git-репозиторий); база сверки с избранным — files/rumb/favorites-base.json.
+ * Хранилище — files/rumb/store (git-репозиторий); базы сверки — files/rumb/favorites-base.json
+ * (избранное) и files/rumb/tracks-base.json (треки).
  */
 object RumbCore {
 	private const val TAG = "Rumb"
@@ -18,6 +21,11 @@ object RumbCore {
 		private set
 	@Volatile var favorites: FavoritesSync? = null
 		private set
+	@Volatile var tracks: TracksSync? = null
+		private set
+
+	/** Поток мостов: точки и треки сверяются по очереди (хранилище читается без блокировок). */
+	val worker: ExecutorService = Executors.newSingleThreadExecutor { r -> Thread(r, "rumb-bridge") }
 
 	/** При запуске приложения (из [Rumb.onCreateApplication]). */
 	@JvmStatic
@@ -37,6 +45,7 @@ object RumbCore {
 				store = s
 				Log.i(TAG, "хранилище: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)")
 				favorites = FavoritesSync(app, s, File(root, "favorites-base.json")).also { it.start() }
+				tracks = TracksSync(app, s, File(root, "tracks-base.json")).also { it.start() }
 			} catch (t: Throwable) {
 				Log.e(TAG, "хранилище не открылось", t)
 			}

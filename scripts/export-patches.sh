@@ -23,8 +23,7 @@ Android-часть Rumb: изменения поверх OsmAnd (https://github.
     git checkout -b rumb \$(cat ../rumb-osmand-patch/BASE)
     git am ../rumb-osmand-patch/patches/*.patch
 
-Общее ядро формата и синхронизации — \`rumb-core\` (ветка \`rumb-core\` репозитория rumb), рядом с
-форком в папке \`rumb-core\`.
+Ядро формата и синхронизации — папка \`core/\` репозитория rumb; рядом с форком: \`../rumb/core\`.
 
 Коммит OsmAnd: \`$base\`. Патчей: $(ls "$out/patches" | wc -l). Выгружено $(date -I).
 EOF

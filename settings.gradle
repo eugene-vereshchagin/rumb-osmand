@@ -10,6 +10,6 @@ include ':plugins:OsmAnd-AIConnector'
 
 gradle.ext.java_shared_conf = ''
 
-// rumb: общее с rumb-desktop — формат данных и синхронизации (соседняя папка ../rumb-core,
-// отдельный репозиторий). Зависимость "rumb:rumb-core" подменяется этой сборкой.
-includeBuild('../rumb-core')
+// rumb: общее с rumb-desktop — формат данных и синхронизации (папка core/ проекта rumb рядом:
+// ../rumb/core). Зависимость "rumb:rumb-core" подменяется этой сборкой.
+includeBuild('../rumb/core')

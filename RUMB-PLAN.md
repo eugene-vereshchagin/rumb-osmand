@@ -20,9 +20,9 @@ Upstream OsmAnd для телефона и магнитолы (README: «Изм�
 Общий у них только формат данных и синхронизации:
 
 ```
-rumb-core/      формат (FORMAT.md) и его реализация на Kotlin/JVM: точки, группы, треки,
-                статусы, хранилище-git (JGit), синхронизация, «Был тут?». Свой репозиторий.
-rumb-desktop/   приложение для ПК (Compose). Свой репозиторий.
+rumb/           проект Rumb (с 21.12.2026 один репозиторий): приложение для ПК (Compose) и
+  core/         ядро — формат (core/FORMAT.md) и его реализация на Kotlin/JVM: точки, группы,
+                треки, статусы, хранилище-git (JGit), синхронизация, «Был тут?».
 rumb-android/   этот репозиторий: форк OsmAnd, ветка rumb поверх upstream.
 resources       ссылка на OsmAnd-resources: сборка OsmAnd берёт ../../resources
 ```
@@ -37,8 +37,8 @@ resources       ссылка на OsmAnd-resources: сборка OsmAnd берё
   - `OsmAnd/src-rumb/.../rumb/` — код с rumb-core, только во flavor `rumb`.
 - Правки в чужих файлах — точечные и с пометкой `// rumb:`, все находятся через
   `git grep "rumb:"`.
-- rumb-core подключён через `includeBuild('../rumb-core')` в `settings.gradle`, зависимость
-  `rumbImplementation "rumb:rumb-core"`. Формат меняется только в rumb-core.
+- Ядро (rumb-core) подключено через `includeBuild('../rumb/core')` в `settings.gradle`, зависимость
+  `rumbImplementation "rumb:rumb-core"`. Формат меняется только в `rumb/core`.
 
 ## Своя версия приложения (решение автора 19.12.2026: «конечно свой»)
 

@@ -130,6 +130,10 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 				val f = put.fav
 				if (put.index == null) add(f) else update(snapshot[put.index!!], f)
 			}
+			// скрыта папка, где скрыты (в архиве) все точки, — так же, как OsmAnd решит после перезапуска
+			for (g in groups) helper.getGroup(g.name)?.let { fg ->
+				fg.isVisible = !g.hidden && (fg.points.isEmpty() || fg.points.any { it.isVisible })
+			}
 		}
 		helper.sortAll()
 		helper.saveCurrentPointsIntoFile(true)

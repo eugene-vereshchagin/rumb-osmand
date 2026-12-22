@@ -254,7 +254,11 @@ public class FavoriteGroup {
 			favoriteGroup.points.add(FavouritePoint.fromWpt(point));
 		}
 		if (!Algorithms.isEmpty(favoriteGroup.points)) {
-			favoriteGroup.visible = favoriteGroup.points.get(0).isVisible();
+			// Rumb: archived points are hidden one by one, so a folder is hidden only when all its points are
+			favoriteGroup.visible = false;
+			for (FavouritePoint point : favoriteGroup.points) {
+				favoriteGroup.visible |= point.isVisible();
+			}
 		}
 		return favoriteGroup;
 	}

@@ -72,6 +72,7 @@ object RumbCore {
 			val t0 = System.currentTimeMillis()
 			val s = DataStore.open(sync.storeDir)
 			store = s
+			RumbFolders.refresh(s)
 			Log.i(TAG, "хранилище: точек ${s.allPoints.size}, треков ${s.allTracks.size} (${System.currentTimeMillis() - t0} мс)")
 			val root = sync.storeDir.parentFile!!
 			favorites = FavoritesSync(app, s, File(root, "favorites-base.json")).also { it.start() }

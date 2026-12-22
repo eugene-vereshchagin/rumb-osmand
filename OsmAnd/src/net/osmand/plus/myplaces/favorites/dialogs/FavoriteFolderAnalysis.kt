@@ -13,7 +13,7 @@ class FavoriteFolderAnalysis {
     }
 
     constructor(folder: FavoriteFolder) {
-        pointsCount = folder.subtreePointsCount
+        pointsCount = net.osmand.plus.rumb.Rumb.listedCount(folder) // rumb
         foldersCount = folder.subtreeFoldersCount
         fileSize = folder.subtreeFileSize
     }
@@ -26,7 +26,7 @@ class FavoriteFolderAnalysis {
     }
 
     private fun analyzeGroup(group: FavoriteGroup) {
-        pointsCount += group.points.size
+        pointsCount += net.osmand.plus.rumb.Rumb.listedPoints(group).size // rumb
         fileSize += group.size
     }
 }

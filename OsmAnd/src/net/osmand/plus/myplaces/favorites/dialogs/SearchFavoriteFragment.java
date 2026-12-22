@@ -154,13 +154,13 @@ public class SearchFavoriteFragment extends BaseFullScreenDialogFragment impleme
 		points.clear();
 		for (FavoriteGroup group : helper.getFavoriteGroups()) {
 			if (includeAllGroups) {
-				points.addAll(group.getPoints());
+				points.addAll(net.osmand.plus.rumb.Rumb.listedPoints(group)); // rumb
 			} else if (groupKey.isEmpty()) {
 				if (group.getName().isEmpty()) {
-					points.addAll(group.getPoints());
+					points.addAll(net.osmand.plus.rumb.Rumb.listedPoints(group)); // rumb
 				}
 			} else if (FavoriteFolderPath.isDescendantOrSelf(group.getName(), groupKey)) {
-				points.addAll(group.getPoints());
+				points.addAll(net.osmand.plus.rumb.Rumb.listedPoints(group)); // rumb
 			}
 		}
 	}

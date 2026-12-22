@@ -36,6 +36,14 @@ public class FavoriteEmptyFolderVHolder extends RecyclerView.ViewHolder {
 		});
 	}
 
+	/** rumb: в папке только архивные точки — сказать об этом, а не «пусто». */
+	public void bindArchived(int count) {
+		if (count > 0) {
+			title.setText(net.osmand.plus.rumb.Rumb.string(app, "rumb_archived_n", count));
+			description.setText(net.osmand.plus.rumb.Rumb.string(app, "rumb_archived_hint"));
+		}
+	}
+
 	public void bindView() {
 		title.setText(R.string.tracks_empty_folder);
 		description.setText(R.string.favorites_empty_folder_description);

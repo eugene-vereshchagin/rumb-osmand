@@ -93,6 +93,73 @@ public final class Rumb {
 	private Rumb() {
 	}
 
+	private static java.lang.reflect.Method folders(@NonNull String name, @NonNull Class<?>... args) throws Exception {
+		return Class.forName("net.osmand.plus.rumb.RumbFolders").getMethod(name, args);
+	}
+
+	/** Точки папки для списков и поиска: без архивных, если в папке они не показываются (RumbFolders). */
+	@NonNull
+	@SuppressWarnings("unchecked")
+	public static java.util.List<net.osmand.data.FavouritePoint> listedPoints(@NonNull net.osmand.plus.myplaces.favorites.FavoriteGroup group) {
+		if (isRumbBuild()) {
+			try {
+				return (java.util.List<net.osmand.data.FavouritePoint>) folders("listed", java.util.List.class, String.class)
+						.invoke(null, group.getPoints(), group.getName());
+			} catch (Exception e) {
+				LOG.error("rumb: listedPoints", e);
+			}
+		}
+		return group.getPoints();
+	}
+
+	/** Сколько точек в папке и вложенных видно в списках. */
+	public static int listedCount(@NonNull net.osmand.plus.myplaces.favorites.FavoriteFolder folder) {
+		int count = folder.getGroup() != null ? listedPoints(folder.getGroup()).size() : 0;
+		for (net.osmand.plus.myplaces.favorites.FavoriteFolder sub : folder.getSubFolders()) {
+			count += listedCount(sub);
+		}
+		return count;
+	}
+
+	/** Сколько в папке архивных точек (0 — не своя версия). */
+	public static int archivedCount(@androidx.annotation.Nullable net.osmand.plus.myplaces.favorites.FavoriteGroup group) {
+		if (group != null && isRumbBuild()) {
+			try {
+				return (Integer) folders("archivedCount", java.util.List.class).invoke(null, group.getPoints());
+			} catch (Exception e) {
+				LOG.error("rumb: archivedCount", e);
+			}
+		}
+		return 0;
+	}
+
+	public static boolean isArchivedShown(@NonNull String folder) {
+		try {
+			return (Boolean) folders("isShown", String.class).invoke(null, folder);
+		} catch (Exception e) {
+			LOG.error("rumb: isArchivedShown", e);
+			return true;
+		}
+	}
+
+	public static void toggleArchived(@NonNull String folder, @NonNull Runnable done) {
+		try {
+			folders("toggle", String.class, Runnable.class).invoke(null, folder, done);
+		} catch (Exception e) {
+			LOG.error("rumb: toggleArchived", e);
+		}
+	}
+
+	/** Своя строка (res-rumb) по имени: отсюда её R не видно. */
+	@NonNull
+	public static String string(@NonNull android.content.Context ctx, @NonNull String name, Object... args) {
+		int id = ctx.getResources().getIdentifier(name, "string", ctx.getPackageName());
+		if (id == 0) {
+			id = ctx.getResources().getIdentifier(name, "string", "net.osmand.plus");
+		}
+		return id != 0 ? ctx.getString(id, args) : "";
+	}
+
 	/** Действие без панели и вопросов: быстрая отметка места (RumbMarkAction, id 9001). */
 	public static boolean isInstantAction(@androidx.annotation.Nullable net.osmand.plus.quickaction.QuickAction action) {
 		return action != null && action.getType() == 9001;

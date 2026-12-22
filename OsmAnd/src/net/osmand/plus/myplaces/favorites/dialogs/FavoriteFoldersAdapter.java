@@ -59,6 +59,8 @@ public class FavoriteFoldersAdapter extends RecyclerView.Adapter<ViewHolder> {
 	private final boolean showFolderNameOnSecondLine;
 	private FavoriteListSortMode sortMode;
 	private boolean selectionMode;
+	/** rumb: сколько в открытой папке архивных точек (для «пустой» папки). */
+	int archivedCount;
 
 	private final FavoriteAdapterListener listener;
 
@@ -241,6 +243,7 @@ public class FavoriteFoldersAdapter extends RecyclerView.Adapter<ViewHolder> {
 			viewHolder.bindView(folderAnalysis);
 		} else if (holder instanceof FavoriteEmptyFolderVHolder viewHolder) {
 			viewHolder.bindView();
+			viewHolder.bindArchived(archivedCount); // rumb
 		} else if (holder instanceof FavoriteEmptyFoldersVHolder viewHolder) {
 			viewHolder.bindView();
 		} else if (holder instanceof EmptyTracksViewHolder viewHolder) {

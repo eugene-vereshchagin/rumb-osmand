@@ -305,10 +305,10 @@ public class FavoritesSearchFragment extends BaseFullScreenDialogFragment {
 			Set<?> flt = filter;
 			for (FavoriteGroup key : gs) {
 				if (flt == null || flt.contains(key)) {
-					points.addAll(key.getPoints());
+					points.addAll(net.osmand.plus.rumb.Rumb.listedPoints(key)); // rumb
 				} else {
 					ArrayList<FavouritePoint> list = new ArrayList<>();
-					for (FavouritePoint p : key.getPoints()) {
+					for (FavouritePoint p : net.osmand.plus.rumb.Rumb.listedPoints(key)) { // rumb
 						if (flt.contains(p)) {
 							list.add(p);
 						}
@@ -486,7 +486,7 @@ public class FavoritesSearchFragment extends BaseFullScreenDialogFragment {
 					if (matcher.matches(groupName)) {
 						filter.add(group);
 					} else {
-						for (FavouritePoint point : group.getPoints()) {
+						for (FavouritePoint point : net.osmand.plus.rumb.Rumb.listedPoints(group)) { // rumb
 							if (matcher.matches(point.getName()) || matcher.matches(point.getDisplayName(app))) {
 								filter.add(point);
 							}

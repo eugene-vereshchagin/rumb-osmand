@@ -35,4 +35,8 @@
 	<string name="rumb_sync_open">Открыть</string>
 	<string name="rumb_sync_needs_you">Синхронизация остановилась и ждёт вашего решения.</string>
 	<string name="rumb_sync_lost">Из избранного на этом телефоне пропало точек: %d. Удалить их и на всех устройствах?</string>
+	<string name="rumb_archived_n">В архиве: %d</string>
+	<string name="rumb_archived_show">Показывать архивные точки (%d)</string>
+	<string name="rumb_archived_hide">Скрыть архивные точки (%d)</string>
+	<string name="rumb_archived_hint">Чтобы их увидеть: меню папки, «Показывать архивные точки».</string>
 </resources>

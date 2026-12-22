@@ -254,6 +254,21 @@ public class FavoriteMenu {
 				.showTopDivider(true)
 				.create());
 
+		int archived = net.osmand.plus.rumb.Rumb.archivedCount(selectedGroup); // rumb
+		if (archived > 0) {
+			boolean shown = net.osmand.plus.rumb.Rumb.isArchivedShown(selectedGroup.getName());
+			items.add(new PopUpMenuItem.Builder(activity)
+					.setTitle(net.osmand.plus.rumb.Rumb.string(activity, shown ? "rumb_archived_hide" : "rumb_archived_show", archived))
+					.setIcon(uiUtilities.getThemedIcon(shown ? R.drawable.ic_action_hide : R.drawable.ic_action_view))
+					.setOnClickListener(v -> net.osmand.plus.rumb.Rumb.toggleArchived(selectedGroup.getName(), () -> {
+						if (fragment.isResumed()) {
+							actionListener.onActionFinish();
+						}
+					}))
+					.showTopDivider(true)
+					.create());
+		}
+
 		if (selectedGroup != null) {
 			items.add(new PopUpMenuItem.Builder(activity)
 					.setTitleId(R.string.change_appearance)

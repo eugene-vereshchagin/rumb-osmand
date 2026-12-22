@@ -36,6 +36,7 @@ import net.osmand.plus.myplaces.favorites.dialogs.FavoriteFoldersAdapter.Favorit
 import net.osmand.plus.myplaces.favorites.dialogs.FavoriteMenu.FavoriteActionListener;
 import net.osmand.plus.myplaces.favorites.dialogs.SortFavoriteViewHolder.SortFavoriteListener;
 import net.osmand.plus.myplaces.tracks.ItemsSelectionHelper;
+import net.osmand.plus.rumb.Rumb;
 import net.osmand.plus.settings.enums.FavoriteListSortMode;
 import net.osmand.plus.utils.AndroidUtils;
 import net.osmand.plus.utils.ColorUtilities;
@@ -270,6 +271,7 @@ public class FavoriteFolderFragment extends BaseFavoriteListFragment
 		FavoriteListSortMode sortMode = getTracksSortMode();
 		sortItems(items, sortMode);
 
+		adapter.archivedCount = Rumb.archivedCount(selectedGroup); // rumb
 		adapter.setSortMode(sortMode);
 		adapter.setItems(items);
 	}
@@ -530,7 +532,8 @@ public class FavoriteFolderFragment extends BaseFavoriteListFragment
 
 	@NonNull
 	private List<FavouritePoint> getExactPoints() {
-		return selectedGroup != null ? selectedGroup.getPoints() : Collections.emptyList();
+		return selectedGroup != null ? Rumb.listedPoints(selectedGroup) : // rumb
+			 Collections.emptyList();
 	}
 
 	@NonNull
@@ -558,7 +561,7 @@ public class FavoriteFolderFragment extends BaseFavoriteListFragment
 		}
 		List<FavouritePoint> points = new ArrayList<>();
 		for (FavoriteGroup group : helper.getFavoriteGroupsInSubtree(selectedFolder.getFullPath())) {
-			points.addAll(group.getPoints());
+			points.addAll(Rumb.listedPoints(group)); // rumb
 		}
 		return points;
 	}

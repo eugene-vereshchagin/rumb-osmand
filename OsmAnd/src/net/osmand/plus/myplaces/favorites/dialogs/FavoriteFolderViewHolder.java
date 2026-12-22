@@ -124,7 +124,7 @@ public class FavoriteFolderViewHolder extends RecyclerView.ViewHolder {
 	private String getFolderDescription(@NonNull FavoriteFolder folder) {
 		FavoriteGroup group = folder.getGroup();
 		long lastModified = folder.getSubtreeLastModified();
-		int pointsCount = folder.getSubtreePointsCount();
+		int pointsCount = net.osmand.plus.rumb.Rumb.listedCount(folder); // rumb
 
 		String empty = app.getString(R.string.shared_string_empty);
 		String numberOfPoints = pointsCount > 0

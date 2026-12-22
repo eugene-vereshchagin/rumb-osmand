@@ -35,4 +35,8 @@
 	<string name="rumb_sync_open">Open</string>
 	<string name="rumb_sync_needs_you">Sync has stopped and is waiting for your decision.</string>
 	<string name="rumb_sync_lost">%d points vanished from Favorites on this phone. Delete them on all devices too?</string>
+	<string name="rumb_archived_n">Archived: %d</string>
+	<string name="rumb_archived_show">Show archived points (%d)</string>
+	<string name="rumb_archived_hide">Hide archived points (%d)</string>
+	<string name="rumb_archived_hint">To see them: folder menu, “Show archived points”.</string>
 </resources>

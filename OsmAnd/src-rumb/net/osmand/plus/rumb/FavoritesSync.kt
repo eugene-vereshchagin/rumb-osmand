@@ -66,6 +66,12 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 	/** Одна сверка (в потоке моста). */
 	private fun sync(acceptDeletes: Boolean = false) {
 		val t0 = System.currentTimeMillis()
+		// OsmAnd ещё читает избранное (медленный запуск): пустой список — не «всё удалили».
+		// Как дочитает, сверка пойдёт сама (onFavoritesLoaded).
+		if (!onMain { helper.isFavoritesLoaded }) {
+			Log.i(TAG, "избранное ещё не загружено — сверка позже")
+			return
+		}
 		val snapshot = onMain { helper.favouritePoints.filter { !it.isSpecialPoint } }
 		val favs = onMain { snapshot.map { toFav(it) } }
 		val base = loadBase()
@@ -92,6 +98,7 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 		if (!plan.isEmpty || base.isEmpty()) onMain { apply(plan, snapshot, groups) }
 		val readBack = onMain { helper.favouritePoints.filter { !it.isSpecialPoint }.map { toFav(it) } }
 		saveBase(FavoritesBridge.rebase(plan.base, readBack))
+		RumbFolders.refresh(store)
 		lastResult = "в OsmAnd: +${plan.osmandPut.count { it.index == null }} ~${plan.osmandPut.count { it.index != null }} " +
 			"−${plan.osmandDelete.size}; в хранилище: ${plan.storePut.size} (${System.currentTimeMillis() - t0} мс)"
 		Log.i(TAG, lastResult)

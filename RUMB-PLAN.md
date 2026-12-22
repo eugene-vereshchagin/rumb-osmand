@@ -71,10 +71,10 @@ ANDROID_HOME=~/Android/Sdk ./gradlew -x :OsmAnd-java:test :OsmAnd:assembleRumbOp
 - Старое ядро (`libosmand.so`, `old-ndk-build.sh`) без NDK не собирается: скрипт молча
   пропускает.
 - Устройство для проверки (дал автор 20.12.2026): телефон Redmi Note 12 (`tapas`), Android 15,
-  arm64, по USB, adb-серийник `9bfbd474`. На нём же стоит обычный OsmAnd+ (`net.osmand.plus`) —
+  arm64, по USB (adb-серийник — в локальном `STATUS.md` рабочей папки). На нём же стоит обычный OsmAnd+ (`net.osmand.plus`) —
   его не трогать. Xiaomi: «Установка через USB» в настройках разработчика, каждую установку
   подтверждают на экране. Разрешения (уведомления, место) на экране нажимает автор.
-  Планшет умного дома `10.0.0.83` в adb не трогать вообще.
+  Планшет умного дома (адрес — там же) в adb не трогать вообще.
 - Самопроверка rumb-core на устройстве (отладочная сборка, итог в журнале с меткой
   `RumbSelfTest`):
   `adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest [--es https <адрес>]`.

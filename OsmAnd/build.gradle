@@ -298,13 +298,13 @@ tasks.register('rumbBrandStrings') {
 	def own = file('res-rumb')
 	inputs.files(fileTree(src) { include 'values*/strings.xml' })
 	inputs.files(fileTree(own) { include 'values*/*.xml' })
-	inputs.property('rules', 3)
+	inputs.property('rules', 4)
 	outputs.dir(out)
 	doLast {
 		def outDir = out.get().asFile
 		outDir.deleteDir()
 		def item = ~/(?s)<string\s+name="([^"]+)"[^>]*>(.*?)<\/string>/
-		def keepText = ~/(?i)OsmAnd (Cloud|Live|Pro|Plans|Maps|Team|servers?|map style)|cloud|subscription|purchas|osmand\+|on the server/
+		def keepText = ~/(?i)OsmAnd (Cloud|Live|Pro|Plans|Maps|Team|servers?|map style)\b|cloud|subscription|purchas|osmand\+|on the server/
 		def keepName = ~/^(help_article_|release_|osmand_play_|osmand_(plus|extended)_|plugin_description|make_osmand_better|help_us_make|visited_screens|send_uuid|osmand_team|full_version_thanks|osmand_default_routing|free_versions|map_rendering_engine_descr|location_source_descr|public_transport_warning_descr_blog|install_selected_build|loading_builds).*/
 		def names = [] as Set
 		(new File(src, 'values/strings.xml').getText('UTF-8') =~ item).each { m ->

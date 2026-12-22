@@ -15,9 +15,7 @@
 	<string name="rumb_sync_error">Error: %s</string>
 	<string name="rumb_sync_no_store">No data yet. Enter your repository and token to get it.</string>
 	<string name="rumb_sync_no_remote">The repository is not connected.</string>
-	<string name="rumb_sync_held">The server deletes points: %1$d, tracks: %2$d. Accept?</string>
-	<string name="rumb_sync_accept">Accept deletions</string>
-	<string name="rumb_sync_reject">Do not accept (pause)</string>
+	<string name="rumb_sync_accept">Delete everywhere</string>
 	<string name="rumb_sync_conflict">The same records were changed here and on the server: %d. Which version to keep?</string>
 	<string name="rumb_sync_mine">Keep mine</string>
 	<string name="rumb_sync_theirs">Take from server</string>
@@ -36,4 +34,5 @@
 	<string name="rumb_sync_later">Not now</string>
 	<string name="rumb_sync_open">Open</string>
 	<string name="rumb_sync_needs_you">Sync has stopped and is waiting for your decision.</string>
+	<string name="rumb_sync_lost">%d points vanished from Favorites on this phone. Delete them on all devices too?</string>
 </resources>

@@ -10,8 +10,8 @@ import net.osmand.plus.activities.MapActivity
 
 /**
  * Окна о синхронизации поверх карты: при запуске — «автосинхронизация выключена, данные могут быть
- * устаревшими» (один раз за запуск), и когда обмен остановился и ждёт человека (массовое удаление,
- * конфликт) — раньше об этом было видно только на экране «Синхронизация».
+ * устаревшими» (один раз за запуск), и когда обмен остановился и ждёт человека (конфликт,
+ * пропажа избранного) — раньше об этом было видно только на экране «Синхронизация».
  */
 class RumbSyncNotice(private val sync: RumbSync) {
 	private val main = Handler(Looper.getMainLooper())
@@ -32,7 +32,7 @@ class RumbSyncNotice(private val sync: RumbSync) {
 	}
 
 	private fun check() {
-		val needs = sync.held != null || sync.conflict.isNotEmpty()
+		val needs = sync.lostOnMap != null || sync.conflict.isNotEmpty()
 		if (!needs) decisionShown = false
 		val a = top ?: return
 		if (a.isFinishing || dialog?.isShowing == true || sync.running) return

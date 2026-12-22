@@ -15,9 +15,7 @@
 	<string name="rumb_sync_error">Ошибка: %s</string>
 	<string name="rumb_sync_no_store">Данных ещё нет. Укажите репозиторий и токен — они загрузятся.</string>
 	<string name="rumb_sync_no_remote">Репозиторий не подключён.</string>
-	<string name="rumb_sync_held">С сервера пришло удаление: точек %1$d, треков %2$d. Принять?</string>
-	<string name="rumb_sync_accept">Принять удаления</string>
-	<string name="rumb_sync_reject">Не принимать (пауза)</string>
+	<string name="rumb_sync_accept">Удалить везде</string>
 	<string name="rumb_sync_conflict">Одни и те же записи изменены здесь и на сервере: %d. Чью версию оставить?</string>
 	<string name="rumb_sync_mine">Оставить мою</string>
 	<string name="rumb_sync_theirs">Взять с сервера</string>
@@ -36,4 +34,5 @@
 	<string name="rumb_sync_later">Не сейчас</string>
 	<string name="rumb_sync_open">Открыть</string>
 	<string name="rumb_sync_needs_you">Синхронизация остановилась и ждёт вашего решения.</string>
+	<string name="rumb_sync_lost">Из избранного на этом телефоне пропало точек: %d. Удалить их и на всех устройствах?</string>
 </resources>

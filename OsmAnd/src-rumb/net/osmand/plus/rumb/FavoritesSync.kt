@@ -39,6 +39,10 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 	@Volatile var lastResult: String = "ещё не было"
 		private set
 
+	/** Из избранного разом пропало столько точек, что похоже на сбой: сверка ждёт человека; null — не ждёт. */
+	@Volatile var held: Int? = null
+		private set
+
 	private val listener = object : FavoritesListener {
 		override fun onFavoritesLoaded() { afterLoad = true; schedule(0) }
 		override fun onSavingFavoritesFinished(success: Boolean) = schedule(DELAY_MS)
@@ -57,10 +61,10 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 	}
 
 	/** Сверка сейчас — из потока мостов (перед обменом с сервером и после него). */
-	fun syncNow() = runCatching { sync() }.onFailure { Log.e(TAG, "сверка", it) }
+	fun syncNow(acceptDeletes: Boolean = false) = runCatching { sync(acceptDeletes) }.onFailure { Log.e(TAG, "сверка", it) }
 
 	/** Одна сверка (в потоке моста). */
-	private fun sync() {
+	private fun sync(acceptDeletes: Boolean = false) {
 		val t0 = System.currentTimeMillis()
 		val snapshot = onMain { helper.favouritePoints.filter { !it.isSpecialPoint } }
 		val favs = onMain { snapshot.map { toFav(it) } }
@@ -68,11 +72,14 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 		val trust = !afterLoad
 		afterLoad = false
 		val plan = FavoritesBridge.plan(store.allPoints, store.allGroups, favs, base, trustOsmAnd = trust)
-		if (plan.tooManyDeletes) {
-			lastResult = "остановлено: удалений в OsmAnd ${plan.deletesInOsmAnd}, в хранилище ${plan.deletesInStore} — нужно решение"
+		// удаления из хранилища (с других устройств) применяются без вопроса; наоборот — спросить
+		if (plan.tooManyDeletes && !acceptDeletes) {
+			held = plan.deletesInStore
+			lastResult = "остановлено: из избранного пропало точек ${plan.deletesInStore} — нужно решение"
 			Log.w(TAG, lastResult)
 			return
 		}
+		held = null
 		if (plan.storePut.isNotEmpty() || plan.storeGroups.isNotEmpty()) {
 			store.change(message(plan)) {
 				plan.storeGroups.forEach { put(it) }
@@ -80,6 +87,8 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 			}
 		}
 		val groups = store.allGroups.filter { !it.deleted }
+		// дождаться сохранений, которые уже идут: они читают те же списки, что мы сейчас поменяем
+		if (plan.osmandDelete.isNotEmpty() || plan.osmandPut.any { it.index != null }) helper.saveCurrentPointsIntoFile(false)
 		if (!plan.isEmpty || base.isEmpty()) onMain { apply(plan, snapshot, groups) }
 		val readBack = onMain { helper.favouritePoints.filter { !it.isSpecialPoint }.map { toFav(it) } }
 		saveBase(FavoritesBridge.rebase(plan.base, readBack))
@@ -122,6 +131,7 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 				if (put.index == null) add(f) else update(snapshot[put.index!!], f)
 			}
 		}
+		helper.sortAll()
 		helper.saveCurrentPointsIntoFile(true)
 	}
 
@@ -155,11 +165,20 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 		p.isVisible = !f.hidden
 	}
 
-	/** Имя, группа, описание, адрес — через OsmAnd (он переносит точку между группами). */
+	/**
+	 * Имя и папка. Не через `helper.editFavouriteName`: он сохраняет файлы на каждую точку, пока мы
+	 * меняем списки, и такое сохранение возвращало точки в старую папку (22.12.2026: 198 копий).
+	 * Сохраняем один раз, в конце [apply].
+	 */
 	private fun editName(p: FavouritePoint, f: Fav) {
 		val g = helper.getGroup(f.category)
 		val name = if (g != null && g.points.any { it !== p && it.name == f.name }) g.getUniquePointName(f.name) else f.name
-		helper.editFavouriteName(p, name, f.category, f.description, f.address)
+		if (p.category != f.category) {
+			helper.getGroup(p.category)?.points?.let { l -> l.indexOfFirst { it === p }.takeIf { it >= 0 }?.let(l::removeAt) }
+			p.category = f.category
+			helper.ensureFavoriteGroup(f.category, false).points.add(p)
+		}
+		p.name = name
 	}
 
 	private fun fill(p: FavouritePoint, f: Fav) {

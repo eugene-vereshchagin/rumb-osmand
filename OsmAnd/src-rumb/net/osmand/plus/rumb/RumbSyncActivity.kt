@@ -172,7 +172,6 @@ class RumbSyncActivity : AppCompatActivity() {
 
 	private fun render() {
 		val remote = sync.remote()
-		val held = sync.held
 		val conflict = sync.conflict
 		val lines = ArrayList<String>()
 		when {
@@ -190,7 +189,7 @@ class RumbSyncActivity : AppCompatActivity() {
 				if (sync.paused) lines += getString(R.string.rumb_sync_paused)
 			}
 		}
-		if (!sync.running && held == null) sync.lastError?.let { lines += getString(R.string.rumb_sync_error, it) }
+		if (!sync.running) sync.lastError?.let { lines += getString(R.string.rumb_sync_error, it) }
 		status.text = lines.joinToString("\n")
 		details.text = getString(R.string.rumb_sync_bridges, RumbCore.favorites?.lastResult ?: "—", RumbCore.tracks?.lastResult ?: "—")
 		details.visibility = if (RumbCore.store != null) View.VISIBLE else View.GONE
@@ -214,17 +213,17 @@ class RumbSyncActivity : AppCompatActivity() {
 			settingsStatus.text = getString(R.string.rumb_settings_saved_at, DateUtils.getRelativeTimeSpanString(RumbCore.settings.lastSaved))
 
 		when {
-			held != null -> {
-				decision.visibility = View.VISIBLE
-				decisionText.text = getString(R.string.rumb_sync_held, held.points, held.tracks)
-				yes.setText(R.string.rumb_sync_accept); yes.setOnClickListener { sync.request(manual = true, acceptDeletes = true) }
-				no.setText(R.string.rumb_sync_reject); no.setOnClickListener { sync.rejectHeld() }
-			}
 			conflict.isNotEmpty() -> {
 				decision.visibility = View.VISIBLE
 				decisionText.text = getString(R.string.rumb_sync_conflict, conflict.size)
 				yes.setText(R.string.rumb_sync_mine); yes.setOnClickListener { sync.request(manual = true, prefer = Prefer.MINE) }
 				no.setText(R.string.rumb_sync_theirs); no.setOnClickListener { sync.request(manual = true, prefer = Prefer.THEIRS) }
+			}
+			sync.lostOnMap != null -> {
+				decision.visibility = View.VISIBLE
+				decisionText.text = getString(R.string.rumb_sync_lost, sync.lostOnMap ?: 0)
+				yes.setText(R.string.rumb_sync_accept); yes.setOnClickListener { sync.acceptLostOnMap() }
+				no.setText(R.string.rumb_sync_later); no.setOnClickListener { finish() }
 			}
 			else -> decision.visibility = View.GONE
 		}

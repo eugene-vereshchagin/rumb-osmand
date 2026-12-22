@@ -7,8 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import net.osmand.plus.OsmandApplication
-import osmand.model.store.DeleteGuard
-import osmand.model.store.Deletes
 import osmand.model.store.GitAuth
 import osmand.model.store.GitHubCheck
 import osmand.model.store.Prefer
@@ -22,9 +20,9 @@ import java.io.File
  * появлении сети. Перед приёмом — свои правки из OsmAnd в хранилище (мосты); после приёма —
  * хранилище перечитывается и мосты кладут новое в OsmAnd.
  *
- * Защита (README, «Автосинхронизация»): входящее удаляет больше 20 точек или любой трек —
- * ничего не принимается, решает человек ([held]); одни и те же записи изменены и здесь, и на
- * сервере — тоже ([conflict]).
+ * Удалённое на других устройствах удаляется и здесь без вопросов (решение автора 22.12.2026).
+ * Спрашивает только, если одни и те же записи изменены и здесь, и на сервере ([conflict]), или
+ * из избранного на самом телефоне разом пропало много точек ([lostOnMap]) — похоже на сбой файла.
  */
 class RumbSync(private val app: OsmandApplication) {
 	private val prefs = app.getSharedPreferences("rumb_sync", Context.MODE_PRIVATE)
@@ -46,7 +44,6 @@ class RumbSync(private val app: OsmandApplication) {
 		set(v) { prefs.edit().putBoolean("paused", v).apply(); changed() }
 	val lastOk: Long get() = prefs.getLong("last_ok", 0)
 	val lastError: String? get() = prefs.getString("last_error", null)
-	val held: Deletes? get() = prefs.getInt("held_points", -1).takeIf { it >= 0 }?.let { Deletes(it, prefs.getInt("held_tracks", 0)) }
 	val conflict: List<String> get() = prefs.getString("conflict", null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
 
 	@Volatile var running = false
@@ -83,15 +80,15 @@ class RumbSync(private val app: OsmandApplication) {
 
 	/**
 	 * Обмен. Автоматический — только если включён, не на паузе, сервер задан и нет решения,
-	 * которого ждём. [acceptDeletes] — человек согласился с удалениями во входящем.
+	 * которого ждём.
 	 */
-	fun request(manual: Boolean, prefer: Prefer? = null, acceptDeletes: Boolean = false) {
-		if (!manual && (!autoSync || paused || held != null || conflict.isNotEmpty())) return
+	fun request(manual: Boolean, prefer: Prefer? = null) {
+		if (!manual && (!autoSync || paused || conflict.isNotEmpty())) return
 		if (RumbCore.store == null) return
-		RumbCore.worker.execute { exchange(manual, prefer, acceptDeletes) }
+		RumbCore.worker.execute { exchange(manual, prefer) }
 	}
 
-	private fun exchange(manual: Boolean, prefer: Prefer?, acceptDeletes: Boolean) {
+	private fun exchange(manual: Boolean, prefer: Prefer?) {
 		val store = RumbCore.store ?: return
 		val sy = StoreSync(storeDir, auth)
 		if (sy.remote() == null) { if (manual) fail("сервер не задан"); return }
@@ -101,7 +98,7 @@ class RumbSync(private val app: OsmandApplication) {
 			// свои правки из OsmAnd — в хранилище до приёма (README: «перед приёмом — свой коммит»)
 			RumbCore.favorites?.syncNow()
 			RumbCore.tracks?.sync()
-			val r = runCatching { sy.sync(send = true, prefer = prefer, guard = if (acceptDeletes) null else DeleteGuard()) }
+			val r = runCatching { sy.sync(send = true, prefer = prefer) }
 				.getOrElse { SyncResult.Failed(it.message ?: it.toString()) }
 			Log.i(TAG, "обмен: $r (${System.currentTimeMillis() - t0} мс)")
 			when (r) {
@@ -116,9 +113,7 @@ class RumbSync(private val app: OsmandApplication) {
 				}
 				is SyncResult.Conflict -> prefs.edit().putString("conflict", r.files.joinToString("\n")).remove("last_error").apply()
 				is SyncResult.Failed -> {
-					val e = prefs.edit().putString("last_error", r.message)
-					r.held?.let { e.putInt("held_points", it.points).putInt("held_tracks", it.tracks) }
-					e.apply()
+					prefs.edit().putString("last_error", r.message).apply()
 				}
 			}
 		} finally {
@@ -128,10 +123,16 @@ class RumbSync(private val app: OsmandApplication) {
 
 	private fun fail(message: String) { prefs.edit().putString("last_error", message).apply(); changed() }
 
-	/** Человек решил не принимать удаления: пауза, решение снято. */
-	fun rejectHeld() {
-		prefs.edit().remove("held_points").remove("held_tracks").remove("last_error").putBoolean("paused", true).apply()
-		changed()
+	/** Из избранного на телефоне разом пропало столько точек, что нужно согласие стереть их везде. */
+	val lostOnMap: Int? get() = RumbCore.favorites?.held
+
+	/** Да, эти точки удалены намеренно: стереть их и из хранилища. */
+	fun acceptLostOnMap() {
+		RumbCore.worker.execute {
+			running = true; changed()
+			try { RumbCore.favorites?.syncNow(acceptDeletes = true) } finally { running = false; changed() }
+			schedule(1000)
+		}
 	}
 
 	/**
@@ -165,7 +166,7 @@ class RumbSync(private val app: OsmandApplication) {
 				prefs.edit().remove("last_error").apply()
 			}.exceptionOrNull()?.let { it.message ?: it.toString() }
 			main.post { done(err); changed() }
-			if (err == null && RumbCore.store != null) exchange(manual = true, prefer = null, acceptDeletes = false)
+			if (err == null && RumbCore.store != null) exchange(manual = true, prefer = null)
 		}
 	}
 

@@ -45,14 +45,15 @@ object RumbCore {
 		// AWT на Android нет: фото к точкам сжимает платформа
 		Photos.codec = AndroidImageCodec
 		sync = RumbSync(app).also { it.start() }
+		val notice = RumbSyncNotice(sync)
 		visits = RumbVisits(app)
 		settings = RumbSettings(app)
 		app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
 			override fun onActivityStarted(a: Activity) { if (started.isEmpty()) onForeground(); started.add(a) }
 			override fun onActivityStopped(a: Activity) { started.remove(a); if (started.isEmpty()) onBackground() }
 			override fun onActivityCreated(a: Activity, b: Bundle?) {}
-			override fun onActivityResumed(a: Activity) {}
-			override fun onActivityPaused(a: Activity) {}
+			override fun onActivityResumed(a: Activity) { notice.onResumed(a) }
+			override fun onActivityPaused(a: Activity) { notice.onPaused(a) }
 			override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
 			override fun onActivityDestroyed(a: Activity) {}
 		})

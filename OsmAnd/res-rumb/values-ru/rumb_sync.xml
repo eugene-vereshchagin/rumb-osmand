@@ -31,4 +31,9 @@
 	<string name="rumb_sync_connected">Подключено</string>
 	<string name="rumb_sync_note">Только приватный репозиторий GitHub: точки и треки — история перемещений. Токен хранится только в этом приложении.</string>
 	<string name="rumb_sync_bridges">Избранное: %1$s\nТреки: %2$s</string>
+	<string name="rumb_sync_off_notice">Автосинхронизация выключена, данные могут быть устаревшими.</string>
+	<string name="rumb_sync_turn_on">Включить</string>
+	<string name="rumb_sync_later">Не сейчас</string>
+	<string name="rumb_sync_open">Открыть</string>
+	<string name="rumb_sync_needs_you">Синхронизация остановилась и ждёт вашего решения.</string>
 </resources>

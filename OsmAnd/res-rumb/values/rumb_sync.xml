@@ -31,4 +31,9 @@
 	<string name="rumb_sync_connected">Connected</string>
 	<string name="rumb_sync_note">Private GitHub repositories only: points and tracks are your movement history. The token is stored only in this app.</string>
 	<string name="rumb_sync_bridges">Favorites: %1$s\nTracks: %2$s</string>
+	<string name="rumb_sync_off_notice">Automatic sync is off: the data may be out of date.</string>
+	<string name="rumb_sync_turn_on">Turn on</string>
+	<string name="rumb_sync_later">Not now</string>
+	<string name="rumb_sync_open">Open</string>
+	<string name="rumb_sync_needs_you">Sync has stopped and is waiting for your decision.</string>
 </resources>

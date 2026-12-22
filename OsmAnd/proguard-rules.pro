@@ -139,3 +139,17 @@
 
 # ZipFile creates its extra fields by reflection
 -keepclassmembers class * implements org.apache.commons.compress.archivers.zip.ZipExtraField { <init>(); }
+
+# --- rumb ---
+# Rumb.java (общий код) находит RumbCore, RumbMarkAction, RumbFolders и экраны по имени; без этих правил
+# R8 их переименовывает, а ядро синхронизации вместе с JGit выбрасывает как неиспользуемое (так вышел 0.3.1).
+-keep class net.osmand.plus.rumb.** { *; }
+-keep class osmand.model.** { *; }
+# JGit: строки сообщений — отражением по полям и .properties рядом с классом, перечисления настроек — по имени.
+-keep class org.eclipse.jgit.** { *; }
+-keep class org.slf4j.** { *; }
+-dontwarn org.eclipse.jgit.**
+-dontwarn org.slf4j.**
+# AwtImageCodec — только для ПК: на телефоне вместо него AndroidImageCodec (RumbCore.init).
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**

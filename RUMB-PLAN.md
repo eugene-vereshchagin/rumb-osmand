@@ -79,6 +79,17 @@ ANDROID_HOME=~/Android/Sdk ./gradlew -x :OsmAnd-java:test :OsmAnd:assembleRumbOp
   `RumbSelfTest`):
   `adb shell am broadcast -n net.osmand.rumb/net.osmand.plus.rumb.RumbSelfTest [--es https <адрес>]`.
 
+## Релизная сборка (23.12.2026)
+
+В релизе включён R8, в отладочной — нет. В 0.3.1 он переименовал классы, которые `Rumb.java` ищет по
+имени, и выбросил JGit: синхронизации в APK не было. Правила — в конце `OsmAnd/proguard-rules.pro`.
+Перед выпуском проверять именно релизный APK: `../rumb/scripts/check-apk.py <apk>` (есть и в CI) и
+`RumbSelfTest` на устройстве или эмуляторе (в релизе он теперь тоже работает, только через adb).
+
+Имя и значок: строки с «OsmAnd» подменяет задача `rumbBrandStrings` (`OsmAnd/build.gradle`), файлы
+upstream не меняются; заставку и логотип — `rumb-scripts/make-icon.py`. Отчёты о сбоях на osmand.net
+не отправляются — только «Поделиться».
+
 ## Шаги
 
 ### Шаг 1. Облако OsmAnd выключено — сделано 19.12.2026

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="last_launch_crashed">В прошлый раз Rumb упал. Отчёт об ошибке можно сохранить или переслать. Сам он никуда не отправляется.</string>
+    <string name="about_osmand">О Rumb (на основе OsmAnd)</string>
+</resources>

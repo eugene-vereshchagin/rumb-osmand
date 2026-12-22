@@ -121,7 +121,8 @@ android {
 			java.srcDirs = ["src-google", "src-osmand", "src-nogplay", "src-rumb"]
 			manifest.srcFile "AndroidManifest-rumb.xml"
 			// res-rumb — свои ресурсы поверх общих (значок: rumb-scripts/make-icon.py)
-			res.srcDirs = ["res-rumb"]
+			// и строки upstream с «Rumb» вместо «OsmAnd» (задача rumbBrandStrings)
+			res.srcDirs = ["res-rumb", layout.buildDirectory.dir("generated/rumb-brand/res")]
 		}
 
 		legacy {
@@ -288,6 +289,48 @@ configurations {
 configurations.matching { it.name.endsWith('RuntimeClasspath') }.configureEach {
 	exclude group: 'net.sf.kxml', module: 'kxml2'
 }
+// rumb: имя программы в текстах. Файлы upstream не трогаем: строки с «OsmAnd» копируются из res/values*
+// во flavor rumb уже с «Rumb». Не меняются: облако, подписки и серверы OsmAnd (это правда их), статьи
+// справки, история версий, названия стиля карты и маршрутизатора, пути («Music/OsmAnd»).
+tasks.register('rumbBrandStrings') {
+	def src = file('res')
+	def out = layout.buildDirectory.dir('generated/rumb-brand/res')
+	def own = file('res-rumb')
+	inputs.files(fileTree(src) { include 'values*/strings.xml' })
+	inputs.files(fileTree(own) { include 'values*/*.xml' })
+	inputs.property('rules', 3)
+	outputs.dir(out)
+	doLast {
+		def outDir = out.get().asFile
+		outDir.deleteDir()
+		def item = ~/(?s)<string\s+name="([^"]+)"[^>]*>(.*?)<\/string>/
+		def keepText = ~/(?i)OsmAnd (Cloud|Live|Pro|Plans|Maps|Team|servers?|map style)|cloud|subscription|purchas|osmand\+|on the server/
+		def keepName = ~/^(help_article_|release_|osmand_play_|osmand_(plus|extended)_|plugin_description|make_osmand_better|help_us_make|visited_screens|send_uuid|osmand_team|full_version_thanks|osmand_default_routing|free_versions|map_rendering_engine_descr|location_source_descr|public_transport_warning_descr_blog|install_selected_build|loading_builds).*/
+		def names = [] as Set
+		(new File(src, 'values/strings.xml').getText('UTF-8') =~ item).each { m ->
+			if (m[2].contains('OsmAnd') && !(m[2] =~ keepText) && !(m[1] ==~ keepName)) names << m[1]
+		}
+		src.listFiles().findAll { it.name.startsWith('values') && new File(it, 'strings.xml').exists() }.sort().each { dir ->
+			// свои переводы (res-rumb) важнее
+			def ours = [] as Set
+			new File(own, dir.name).listFiles()?.each { f -> (f.getText('UTF-8') =~ item).each { m -> ours << m[1] } }
+			def lines = []
+			(new File(dir, 'strings.xml').getText('UTF-8') =~ item).each { m ->
+				if (m[1] in names && !(m[1] in ours)) {
+					def text = m[0].replaceAll(/(?<![\/\w])OsmAnd(?![\w+])/, 'Rumb')
+					if (text != m[0]) lines << '\t' + text
+				}
+			}
+			if (lines) {
+				def f = new File(outDir, dir.name + '/rumb_brand_strings.xml')
+				f.parentFile.mkdirs()
+				f.setText('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + lines.join('\n') + '\n</resources>\n', 'UTF-8')
+			}
+		}
+	}
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'rumbBrandStrings' }
+
 // rumb: JGit на Android — без своего InflaterCache (замена — в src-rumb); версия — как в rumb-core
 configurations {
 	jgitJar

@@ -101,6 +101,9 @@ public class SecondSplashScreenFragment extends BaseFullScreenFragment {
 				text.setImageDrawable(uiUtilities.getIcon(R.drawable.image_text_osmand_plus, textColorId));
 			}
 		}
+		if (net.osmand.plus.rumb.Rumb.isRumbBuild()) {
+			text.setVisibility(View.INVISIBLE); // rumb: надпись «OsmAnd+» (место держит — от неё отступы)
+		}
 		RelativeLayout.LayoutParams textLayoutParams = new RelativeLayout.LayoutParams(RelativeLayout.LayoutParams.WRAP_CONTENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
 		textLayoutParams.addRule(RelativeLayout.ABOVE, OSM_TEXT_ID);
 		textLayoutParams.addRule(RelativeLayout.CENTER_HORIZONTAL);

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="last_launch_crashed">Rumb crashed last time. You can save or share the error report. It is not sent anywhere by itself.</string>
+    <string name="about_osmand">About Rumb (based on OsmAnd)</string>
+    <string name="issues_github" translatable="false">https://github.com/eugene-vereshchagin/rumb/issues</string>
+</resources>

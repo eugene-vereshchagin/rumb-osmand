@@ -80,3 +80,35 @@ adaptive = ('<?xml version="1.0" encoding="utf-8"?>\n'
             '    <monochrome android:drawable="@drawable/rumb_icon_monochrome" />\n'
             '</adaptive-icon>\n')
 write("mipmap-anydpi-v26/icon.xml", adaptive)
+
+# --- заставка и маленький логотип: те же имена, что у OsmAnd, — ресурсы res-rumb их перекрывают ---
+def svg(px):
+    # роза — две трети поля, как логотип OsmAnd на заставке (240 dp)
+    vb = 256 * 1.5
+    off = (vb - 256) / 2
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 {vb:g} {vb:g}">',
+           f'<g transform="translate({off:g} {off:g})">',
+           f'<circle cx="{C}" cy="{C}" r="122" fill="#F6F3EC"/>']  # подложка: видно и на тёмном фоне
+    for kind, d, color, width, alpha in shapes():
+        if kind == "fill": out.append(f'<path d="{d}" fill="{color}" fill-opacity="{alpha:g}"/>')
+        else: out.append(f'<path d="{d}" fill="none" stroke="{color}" stroke-opacity="{alpha:g}" stroke-width="{width:g}" stroke-linecap="round"/>')
+    return "\n".join(out + ["</g></svg>"])
+
+import subprocess, tempfile
+for dpi, px in (("mdpi", 240), ("hdpi", 360), ("xhdpi", 480), ("xxhdpi", 720), ("xxxhdpi", 960)):
+    for name in ("ic_logo_splash_osmand", "ic_logo_splash_osmand_plus"):
+        p = os.path.join(res, f"drawable-{dpi}", name + ".png"); os.makedirs(os.path.dirname(p), exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".svg") as f:
+            f.write(svg(px)); f.flush()
+            subprocess.run(["inkscape", f.name, "-o", p, "-w", str(px), "-h", str(px)], check=True, capture_output=True)
+        print(os.path.normpath(p))
+
+# 24 dp, одним цветом (его красят): кольцо и четыре луча
+star = "M12,4.5 L13.7,10.3 L19.5,12 L13.7,13.7 L12,19.5 L10.3,13.7 L4.5,12 L10.3,10.3 Z"
+write("drawable/ic_action_osmand_logo.xml", '<?xml version="1.0" encoding="utf-8"?>\n'
+      '<!-- Создано rumb-scripts/make-icon.py — руками не править -->\n'
+      '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+      '    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">\n'
+      '    <path android:strokeColor="#727272" android:strokeWidth="1.6" android:pathData="M2.5,12 a9.5,9.5 0 1,0 19,0 a9.5,9.5 0 1,0 -19,0 Z"/>\n'
+      f'    <path android:fillColor="#727272" android:pathData="{star}"/>\n'
+      '</vector>\n')

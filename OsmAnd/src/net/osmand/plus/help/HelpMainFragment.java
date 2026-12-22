@@ -270,6 +270,10 @@ public class HelpMainFragment extends BaseFullScreenFragment implements OnItemCl
 	}
 
 	private void createContactUsCategory(@NonNull List<ContextMenuItem> items) {
+		// rumb: поддержка и чаты OsmAnd — не про форк; об ошибках — в GitHub Rumb (issues_github в res-rumb)
+		if (net.osmand.plus.rumb.Rumb.isRumbBuild()) {
+			return;
+		}
 		items.add(createCategory(app.getString(R.string.contact_us)));
 
 		String email = app.getString(R.string.support_email);

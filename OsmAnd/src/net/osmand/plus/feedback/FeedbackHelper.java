@@ -88,11 +88,14 @@ public class FeedbackHelper {
 	public void sendCrashLog(@NonNull File file) {
 		String deviceInfo = getDeviceInfo();
 		Intent intent = new Intent(Intent.ACTION_SEND);
-		intent.putExtra(Intent.EXTRA_EMAIL, new String[] {"crash@osmand.net"});
+		// rumb: сбои форка — не разработчикам OsmAnd: кому отправить, выбирает человек
+		if (!net.osmand.plus.rumb.Rumb.isRumbBuild()) {
+			intent.putExtra(Intent.EXTRA_EMAIL, new String[] {"crash@osmand.net"});
+		}
 		intent.putExtra(Intent.EXTRA_STREAM, AndroidUtils.getUriForFile(app, file));
 		intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 		intent.setType("*/*");
-		intent.putExtra(Intent.EXTRA_SUBJECT, "OsmAnd bug");
+		intent.putExtra(Intent.EXTRA_SUBJECT, net.osmand.plus.rumb.Rumb.isRumbBuild() ? "Rumb bug" : "OsmAnd bug"); // rumb
 		intent.putExtra(Intent.EXTRA_TEXT, deviceInfo);
 		Intent chooserIntent = Intent.createChooser(intent, app.getString(R.string.send_report));
 		chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -119,6 +122,11 @@ public class FeedbackHelper {
 
 	// zip of exception.log and the newest system crash traces (tombstones, ANR traces) uploaded to osmand.net
 	public void sendCrashReport(@Nullable CallbackWithObject<Boolean> callback) {
+		// rumb: на osmand.net ничего не отправляем — отчёт отдаём человеку через «Поделиться»
+		if (net.osmand.plus.rumb.Rumb.isRumbBuild()) {
+			sendCrashLog();
+			return;
+		}
 		Map<String, String> params = new LinkedHashMap<>();
 		PackageInfo info = getPackageInfo();
 		params.put("platform", "android");

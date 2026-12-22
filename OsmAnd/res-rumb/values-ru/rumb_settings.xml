@@ -2,13 +2,13 @@
 <!-- rumb: настройки устройства в репозитории (src-rumb/.../RumbSettings.kt) -->
 <resources>
 	<string name="rumb_settings">Настройки этого устройства</string>
-	<string name="rumb_settings_note">Настройки OsmAnd — в папку репозитория settings/&lt;устройство&gt;/: профили, быстрые действия, свои стили и маршрутизация, история. Пароли, токены и логины не сохраняются, карты — только списком. Новое устройство восстанавливается из любой папки.</string>
+	<string name="rumb_settings_note">Настройки Rumb — в папку репозитория settings/&lt;устройство&gt;/: профили, быстрые действия, свои стили и маршрутизация, история. Пароли, токены и логины не сохраняются, карты — только списком. Новое устройство восстанавливается из любой папки.</string>
 	<string name="rumb_settings_device">Имя устройства</string>
 	<string name="rumb_settings_save">Сохранить настройки в репозиторий</string>
 	<string name="rumb_settings_saved">Сохранено в settings/%s</string>
 	<string name="rumb_settings_saved_at">Сохранено %s</string>
 	<string name="rumb_settings_restore">Восстановить из «%s»</string>
-	<string name="rumb_settings_restore_confirm">Настройки OsmAnd на этом устройстве заменятся сохранёнными. Точки и треки не затрагиваются.</string>
+	<string name="rumb_settings_restore_confirm">Настройки Rumb на этом устройстве заменятся сохранёнными. Точки и треки не затрагиваются.</string>
 	<string name="rumb_settings_restored">Восстановлено из «%s»</string>
 	<string name="rumb_settings_restored_restart">Восстановлено из «%s». Перезапустите приложение, чтобы всё применилось.</string>
 </resources>

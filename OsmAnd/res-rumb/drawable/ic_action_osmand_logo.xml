@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Создано rumb-scripts/make-icon.py — руками не править -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#727272" android:strokeWidth="1.6" android:pathData="M2.5,12 a9.5,9.5 0 1,0 19,0 a9.5,9.5 0 1,0 -19,0 Z"/>
+    <path android:fillColor="#727272" android:pathData="M12,4.5 L13.7,10.3 L19.5,12 L13.7,13.7 L12,19.5 L10.3,13.7 L4.5,12 L10.3,10.3 Z"/>
+</vector>

@@ -27,7 +27,7 @@ import java.io.File
  */
 class RumbSelfTest : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
-		if (!net.osmand.plus.BuildConfig.DEBUG) return
+		// и в релизе: только там видно, что R8 ничего нужного не выбросил; вызвать может лишь adb (разрешение DUMP)
 		val https = intent.getStringExtra("https")
 		val seed = intent.getStringExtra("clone")
 		val reindex = intent.getBooleanExtra("reindex", false)

@@ -51,12 +51,15 @@ class RumbSyncActivity : AppCompatActivity() {
 	private val refresh = { render() }
 	private val tick = object : Runnable { override fun run() { render(); status.postDelayed(this, 30_000) } }
 
+	override fun onSupportNavigateUp(): Boolean { finish(); return true }
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val app = application as OsmandApplication
 		val night = app.daynightHelper.isNightMode(ThemeUsageContext.APP)
 		setTheme(if (night) R.style.OsmandDarkTheme else R.style.OsmandLightTheme)
 		super.onCreate(savedInstanceState)
 		title = getString(R.string.rumb_sync)
+		showBackArrow(night)
 
 		val pad = dp(16)
 		val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }

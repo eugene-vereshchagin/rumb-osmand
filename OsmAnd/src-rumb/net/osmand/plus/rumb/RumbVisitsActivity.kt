@@ -31,12 +31,15 @@ class RumbVisitsActivity : AppCompatActivity() {
 	private lateinit var buttons: List<Button>
 	private val rows = ArrayList<Pair<CheckBox, Suggestion>>()
 
+	override fun onSupportNavigateUp(): Boolean { finish(); return true }
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		val app = application as OsmandApplication
 		val night = app.daynightHelper.isNightMode(ThemeUsageContext.APP)
 		setTheme(if (night) R.style.OsmandDarkTheme else R.style.OsmandLightTheme)
 		super.onCreate(savedInstanceState)
 		title = getString(R.string.rumb_visits)
+		showBackArrow(night)
 		val pad = dp(16)
 		val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(pad, pad, pad, pad) }
 		status = TextView(this).apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f) }

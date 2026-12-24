@@ -39,4 +39,5 @@
 	<string name="rumb_archived_show">Показывать архивные точки (%d)</string>
 	<string name="rumb_archived_hide">Скрыть архивные точки (%d)</string>
 	<string name="rumb_archived_hint">Чтобы их увидеть: меню папки, «Показывать архивные точки».</string>
+	<string name="rumb_import_map">Импорт карты из файла</string>
 </resources>

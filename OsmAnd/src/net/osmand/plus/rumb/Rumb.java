@@ -60,7 +60,7 @@ public final class Rumb {
 	}
 
 	/**
-	 * Свои пункты главного меню: «Синхронизация» (на месте облака) и «Был тут?» — заголовок и экран
+	 * Свои пункты главного меню: «Синхронизация» (на месте облака), «Был тут?» и «Импорт карты из файла» — заголовок и экран
 	 * (экраны — в src-rumb, отсюда видны только по имени). Пусто — не своя версия.
 	 */
 	@NonNull
@@ -72,6 +72,7 @@ public final class Rumb {
 		String[][] all = {
 				{"rumb_sync", "net.osmand.plus.rumb.RumbSyncActivity", "drawer_rumb_sync_id"},
 				{"rumb_visits", "net.osmand.plus.rumb.RumbVisitsActivity", "drawer_rumb_visits_id"},
+				{"rumb_import_map", IMPORT_MAP, "drawer.action.rumb_import_map"},
 		};
 		for (String[] item : all) {
 			int id = ctx.getResources().getIdentifier(item[0], "string", ctx.getPackageName());
@@ -85,8 +86,15 @@ public final class Rumb {
 		return items;
 	}
 
+	/** Пункт меню без своего экрана: выбрать файл карты. */
+	private static final String IMPORT_MAP = "import_map";
+
 	/** Открыть свой экран по имени класса. */
 	public static void open(@NonNull android.app.Activity activity, @NonNull String className) {
+		if (IMPORT_MAP.equals(className)) {
+			((OsmandApplication) activity.getApplication()).getImportHelper().chooseMapFileToImport();
+			return;
+		}
 		activity.startActivity(new android.content.Intent().setClassName(activity, className));
 	}
 

@@ -39,4 +39,5 @@
 	<string name="rumb_archived_show">Show archived points (%d)</string>
 	<string name="rumb_archived_hide">Hide archived points (%d)</string>
 	<string name="rumb_archived_hint">To see them: folder menu, “Show archived points”.</string>
+	<string name="rumb_import_map">Import map from file</string>
 </resources>

@@ -463,6 +463,35 @@ public class ImportHelper {
 		}
 	}
 
+	/** rumb: карта из файла — с памяти телефона или с флешки (.sqlitedb из Rumb или SAS.Планеты, .obf). */
+	public void chooseMapFileToImport() {
+		MapActivity mapActivity = getMapActivity();
+		if (mapActivity == null) {
+			return;
+		}
+		try {
+			// сразу «Загрузки», а не пустые «Недавние»; флешка — в боковом меню этого же окна
+			Intent intent = getImportFileIntent();
+			intent.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri(
+					"com.android.externalstorage.documents", "primary:Download"));
+			mapActivity.startActivityForResult(intent, IMPORT_FILE_REQUEST);
+			mapActivity.registerActivityResultListener(new ActivityResultListener(IMPORT_FILE_REQUEST, (resultCode, resultData) -> {
+				Uri uri = resultCode == RESULT_OK && resultData != null ? resultData.getData() : null;
+				if (uri == null) {
+					return;
+				}
+				String name = "file".equals(uri.getScheme()) ? new File(uri.getPath()).getName() : getNameFromContentUri(app, uri);
+				if (name != null && (name.endsWith(SQLITE_EXT) || name.endsWith(BINARY_MAP_INDEX_EXT))) {
+					handleFileImport(uri, name, null, false);
+				} else {
+					app.showToastMessage(R.string.not_support_file_type_with_ext, "SQLITEDB, OBF");
+				}
+			}));
+		} catch (ActivityNotFoundException e) {
+			app.showToastMessage(R.string.no_activity_for_intent);
+		}
+	}
+
 	@NonNull
 	private ActivityResultListener getImportFileResultListener(@NonNull ImportType importType) {
 		return new ActivityResultListener(IMPORT_FILE_REQUEST, (resultCode, resultData) -> {

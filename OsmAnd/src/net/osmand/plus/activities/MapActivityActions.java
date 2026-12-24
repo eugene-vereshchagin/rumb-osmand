@@ -477,7 +477,8 @@ public class MapActivityActions extends MapActions {
 		for (String[] rumbItem : Rumb.menuItems(activity)) { // rumb: «Синхронизация» (на месте облака), «Был тут?»
 			adapter.addItem(new ContextMenuItem(rumbItem[2])
 					.setTitle(rumbItem[0])
-					.setIcon(rumbItem[2].contains("sync") ? R.drawable.ic_action_update : R.drawable.ic_action_favorite)
+					.setIcon(rumbItem[2].contains("sync") ? R.drawable.ic_action_update
+							: rumbItem[2].contains("import") ? R.drawable.ic_action_import : R.drawable.ic_action_favorite)
 					.setListener((uiAdapter, view, item, isChecked) -> {
 						Rumb.open(activity, rumbItem[1]);
 						return true;

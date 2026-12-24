@@ -26,6 +26,7 @@ public class DrawerMenuItemsSettings extends ContextMenuItemsSettings {
 		originalOrderIds.add(DRAWER_DIRECTIONS_ID);
 		originalOrderIds.add(DRAWER_CONFIGURE_MAP_ID);
 		originalOrderIds.add(DRAWER_DOWNLOAD_MAPS_ID);
+		originalOrderIds.add("drawer.action.rumb_import_map"); // rumb: «Импорт карты из файла»
 		originalOrderIds.add(DRAWER_LIVE_UPDATES_ID);
 		originalOrderIds.add(DRAWER_TRAVEL_GUIDES_ID);
 		originalOrderIds.add(DRAWER_MEASURE_DISTANCE_ID);

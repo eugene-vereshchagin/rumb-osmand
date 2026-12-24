@@ -5,7 +5,10 @@ import android.os.Looper
 import android.util.Log
 import net.osmand.IndexConstants
 import net.osmand.plus.OsmandApplication
+import net.osmand.plus.shared.SharedUtil
 import net.osmand.plus.utils.FileUtils
+import net.osmand.shared.gpx.GpxDataItem
+import net.osmand.shared.gpx.GpxParameter
 import osmand.model.bridge.TracksBridge
 import osmand.model.store.DataStore
 import java.io.File
@@ -27,6 +30,9 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 	private val bridge = TracksBridge(store, tracksDir, baseFile, OsmAndFiles())
 	private val observers = ArrayList<android.os.FileObserver>()
 	private val delayed = Runnable { RumbCore.worker.execute { sync() } }
+	/** Оформление не записано: OsmAnd ещё не прочёл трек в свою базу — сверить ещё раз. */
+	@Volatile private var looksPending = false
+	private var looksRetries = 0
 	@Volatile var lastResult: String = "ещё не было"
 		private set
 
@@ -75,7 +81,9 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 	fun sync() {
 		val t0 = System.currentTimeMillis()
 		try {
+			looksPending = false
 			val r = bridge.sync()
+			if (!looksPending) looksRetries = 0 else if (looksRetries++ < 5) schedule(5000)
 			lastResult = r.toString()
 			if (r.tooManyDeletes > 0) Log.w(TAG, "$r — нужно решение")
 			else Log.i(TAG, "$r (${System.currentTimeMillis() - t0} мс)")
@@ -90,6 +98,24 @@ class TracksSync(private val app: OsmandApplication, store: DataStore, baseFile:
 	private inner class OsmAndFiles : TracksBridge.Files {
 		override fun move(from: File, to: File): Boolean = onMain { FileUtils.renameGpxFile(app, from, to) != null }
 		override fun remove(file: File): Boolean = onMain { FileUtils.removeGpxFile(app, file) }
+
+		// цвет и толщина — в базе треков OsmAnd: из файла он читает их только у нового трека
+		override fun look(file: File): TracksBridge.Look? {
+			// без чтения файлов: сверка смотрит все треки сразу
+			val item = app.gpxDbHelper.getItem(SharedUtil.kFile(file), false) ?: return null
+			val color = item.getParameter<Int>(GpxParameter.COLOR)?.takeIf { it != 0 }
+			return TracksBridge.Look(color?.let { "#%08x".format(it) }, item.getParameter<String>(GpxParameter.WIDTH))
+		}
+
+		override fun setLook(file: File, look: TracksBridge.Look): Boolean = onMain {
+			val db = app.gpxDbHelper
+			// нет в базе — OsmAnd ещё читает файл; повторим позже
+			val item: GpxDataItem? = if (db.isInitialized()) db.getItem(SharedUtil.kFile(file)) else null
+			if (item == null) { looksPending = true; return@onMain false }
+			item.setParameter(GpxParameter.COLOR, look.color?.let { android.graphics.Color.parseColor(it) })
+			item.setParameter(GpxParameter.WIDTH, look.width)
+			db.updateDataItem(item).also { app.osmandMap.refreshMap() }
+		}
 	}
 
 	private fun <T> onMain(block: () -> T): T {

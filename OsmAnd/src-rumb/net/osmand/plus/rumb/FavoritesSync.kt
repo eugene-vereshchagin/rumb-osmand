@@ -10,7 +10,7 @@ import net.osmand.plus.myplaces.favorites.FavoritesListener
 import net.osmand.plus.myplaces.favorites.FavouritesHelper
 import net.osmand.plus.myplaces.favorites.add.AddFavoriteOptions
 import net.osmand.plus.myplaces.favorites.add.AddFavoriteResult
-import osmand.model.Ignored
+import osmand.model.Roots
 import osmand.model.bridge.BridgeBase
 import osmand.model.bridge.Fav
 import osmand.model.bridge.FavoritesBridge
@@ -73,6 +73,7 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 			Log.i(TAG, "избранное ещё не загружено — сверка позже")
 			return
 		}
+		Roots.upgrade(store)
 		val snapshot = onMain { helper.favouritePoints.filter { !it.isSpecialPoint } }
 		val favs = onMain { snapshot.map { toFav(it) } }
 		val base = loadBase()
@@ -121,10 +122,11 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 
 	/** Применить план к OsmAnd (главный поток). */
 	private fun apply(plan: FavoritesBridge.Plan, snapshot: List<FavouritePoint>, groups: List<osmand.model.Group>) {
+		val ignored = Roots(groups).ignoredGroups
 		helper.runBulkUpdate {
 			// группы: значок, цвет, видимость — из хранилища
 			for (g in groups) {
-				if (Ignored.folder(g.name)) continue
+				if (ignored.has(g.name)) continue
 				val used = plan.osmandPut.any { it.fav.category == g.name } ||
 					helper.favoriteGroups.any { it.name == g.name }
 				if (!used) continue
@@ -142,7 +144,7 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 				if (put.index == null) add(f) else update(snapshot[put.index!!], f)
 			}
 			// папка опустела и показывать её незачем (ушла в «Игнор», удалена или переименована в хранилище)
-			val shown = groups.filter { !Ignored.folder(it.name) }.mapTo(HashSet()) { it.name }
+			val shown = groups.filter { !ignored.has(it.name) }.mapTo(HashSet()) { it.name }
 			for (name in left) if (name.isNotEmpty() && name !in shown)
 				helper.getGroup(name)?.takeIf { it.points.isEmpty() }?.let { helper.deleteGroup(it, false) }
 			// скрыта папка, где скрыты (в архиве) все точки, — так же, как OsmAnd решит после перезапуска

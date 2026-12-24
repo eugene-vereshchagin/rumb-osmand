@@ -292,7 +292,12 @@ public class FavouritesHelper {
 			applyPendingDeletions(extGroups, pendingDeletions);
 		}
 
-		boolean changed = merge(extGroups, groups);
+		// Rumb: пустая папка, чьего файла уже нет, — удалена (синхронизацией или руками);
+		// иначе внутренняя копия favourites_bak.gpx возвращала бы её при каждом запуске
+		boolean pruned = !extGroups.isEmpty() && groups.entrySet().removeIf(e ->
+				!e.getKey().isEmpty() && e.getValue().getPoints().isEmpty() && !extGroups.containsKey(e.getKey()));
+
+		boolean changed = merge(extGroups, groups) || pruned;
 
 		flatGroups = groups;
 		favoriteGroups = new ArrayList<>(groups.values());

@@ -10,6 +10,7 @@ import net.osmand.plus.myplaces.favorites.FavoritesListener
 import net.osmand.plus.myplaces.favorites.FavouritesHelper
 import net.osmand.plus.myplaces.favorites.add.AddFavoriteOptions
 import net.osmand.plus.myplaces.favorites.add.AddFavoriteResult
+import osmand.model.Ignored
 import osmand.model.bridge.BridgeBase
 import osmand.model.bridge.Fav
 import osmand.model.bridge.FavoritesBridge
@@ -123,6 +124,7 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 		helper.runBulkUpdate {
 			// группы: значок, цвет, видимость — из хранилища
 			for (g in groups) {
+				if (Ignored.folder(g.name)) continue
 				val used = plan.osmandPut.any { it.fav.category == g.name } ||
 					helper.favoriteGroups.any { it.name == g.name }
 				if (!used) continue
@@ -132,11 +134,17 @@ class FavoritesSync(private val app: OsmandApplication, private val store: DataS
 				fg.backgroundType = BackgroundType.CIRCLE
 				fg.isVisible = !g.hidden
 			}
+			val left = plan.osmandDelete.mapTo(HashSet()) { snapshot[it].category.orEmpty() }
+			plan.osmandPut.forEach { p -> p.index?.let { i -> if (snapshot[i].category != p.fav.category) left += snapshot[i].category.orEmpty() } }
 			for (d in plan.osmandDelete) helper.deleteFavourite(snapshot[d], false, false)
 			for (put in plan.osmandPut) {
 				val f = put.fav
 				if (put.index == null) add(f) else update(snapshot[put.index!!], f)
 			}
+			// папка опустела и показывать её незачем (ушла в «Игнор», удалена или переименована в хранилище)
+			val shown = groups.filter { !Ignored.folder(it.name) }.mapTo(HashSet()) { it.name }
+			for (name in left) if (name.isNotEmpty() && name !in shown)
+				helper.getGroup(name)?.takeIf { it.points.isEmpty() }?.let { helper.deleteGroup(it, false) }
 			// скрыта папка, где скрыты (в архиве) все точки, — так же, как OsmAnd решит после перезапуска
 			for (g in groups) helper.getGroup(g.name)?.let { fg ->
 				fg.isVisible = !g.hidden && (fg.points.isEmpty() || fg.points.any { it.isVisible })

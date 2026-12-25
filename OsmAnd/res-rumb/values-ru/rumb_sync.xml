@@ -3,15 +3,15 @@
 <resources>
 	<string name="rumb_sync">Синхронизация</string>
 	<string name="rumb_sync_now">Синхронизировать</string>
-	<string name="rumb_sync_pause">Пауза до лучших времён</string>
-	<string name="rumb_sync_resume">Снять паузу</string>
-	<string name="rumb_sync_auto">Обмениваться самому: при открытии, закрытии и появлении сети</string>
+	<string name="rumb_sync_pause">Приостановить</string>
+	<string name="rumb_sync_resume">Возобновить</string>
+	<string name="rumb_sync_auto">Автоматически: при открытии, закрытии и появлении сети</string>
 	<string name="rumb_sync_running">Синхронизация…</string>
 	<string name="rumb_sync_never">Ещё не синхронизировано</string>
 	<string name="rumb_sync_ago">Синхронизировано %s</string>
 	<string name="rumb_sync_just_now">Синхронизировано только что</string>
 	<string name="rumb_sync_ahead">Изменений ждут отправки: %d</string>
-	<string name="rumb_sync_paused">Пауза: автообмена нет</string>
+	<string name="rumb_sync_paused">Синхронизация приостановлена</string>
 	<string name="rumb_sync_error">Ошибка: %s</string>
 	<string name="rumb_sync_no_store">Данных ещё нет. Укажите репозиторий и токен — они загрузятся.</string>
 	<string name="rumb_sync_no_remote">Репозиторий не подключён.</string>

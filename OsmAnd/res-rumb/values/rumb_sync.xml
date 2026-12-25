@@ -3,15 +3,15 @@
 <resources>
 	<string name="rumb_sync">Sync</string>
 	<string name="rumb_sync_now">Sync now</string>
-	<string name="rumb_sync_pause">Pause until better times</string>
+	<string name="rumb_sync_pause">Pause</string>
 	<string name="rumb_sync_resume">Resume</string>
-	<string name="rumb_sync_auto">Exchange automatically: on open, on close and when the network appears</string>
+	<string name="rumb_sync_auto">Automatically: on open, on close and when the network appears</string>
 	<string name="rumb_sync_running">Syncing…</string>
 	<string name="rumb_sync_never">Not synced yet</string>
 	<string name="rumb_sync_ago">Synced %s</string>
 	<string name="rumb_sync_just_now">Synced just now</string>
 	<string name="rumb_sync_ahead">Changes waiting to be sent: %d</string>
-	<string name="rumb_sync_paused">Paused: no automatic exchange</string>
+	<string name="rumb_sync_paused">Sync is paused</string>
 	<string name="rumb_sync_error">Error: %s</string>
 	<string name="rumb_sync_no_store">No data yet. Enter your repository and token to get it.</string>
 	<string name="rumb_sync_no_remote">The repository is not connected.</string>

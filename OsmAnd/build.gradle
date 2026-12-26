@@ -130,6 +130,18 @@ android {
 		}
 	}
 
+	// rumb: свои тесты на компьютере, без телефона (Robolectric) — test-rumb; прочие версии их не видят
+	sourceSets {
+		testRumb.java.srcDirs = ["test-rumb"]
+	}
+	testOptions {
+		unitTests.includeAndroidResources = true
+		unitTests.all {
+			maxHeapSize = "2g"
+			testLogging { events "failed", "skipped"; exceptionFormat = "full" }
+		}
+	}
+
 	buildFeatures {
 		aidl true
 		compose true
@@ -383,6 +395,11 @@ dependencies {
 	rumbRuntimeOnly 'com.googlecode.javaewah:JavaEWAH:1.2.3'
 	rumbRuntimeOnly 'org.slf4j:slf4j-api:2.0.18'
 	rumbRuntimeOnly 'commons-codec:commons-codec:1.22.1'
+
+	// rumb: тесты форка (test-rumb): ./gradlew :OsmAnd:testRumbOpenglArm64DebugUnitTest
+	testRumbImplementation 'junit:junit:4.13.2'
+	testRumbImplementation 'androidx.test:core:1.7.0'
+	testRumbImplementation 'org.robolectric:robolectric:4.16'
 }
 
 afterEvaluate {

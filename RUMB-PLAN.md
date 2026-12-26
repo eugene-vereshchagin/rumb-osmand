@@ -86,6 +86,10 @@ ANDROID_HOME=~/Android/Sdk ./gradlew -x :OsmAnd-java:test :OsmAnd:assembleRumbOp
 Перед выпуском проверять именно релизный APK: `../rumb/scripts/check-apk.py <apk>` (есть и в CI) и
 `RumbSelfTest` на устройстве или эмуляторе (в релизе он теперь тоже работает, только через adb).
 
+Свои тесты форка — на компьютере, без телефона (Robolectric, `OsmAnd/test-rumb`): та же самопроверка
+(`RumbSelfTest.run`), архивные точки в папках, тексты «Был тут?», пресеты отметки, пункты меню. Запуск:
+`./gradlew -Dorg.gradle.jvmargs=-Xmx6g -x :OsmAnd-java:test :OsmAnd:testRumbOpenglArm64DebugUnitTest`; в CI — перед сборкой APK.
+
 Имя и значок: строки с «OsmAnd» подменяет задача `rumbBrandStrings` (`OsmAnd/build.gradle`), файлы
 upstream не меняются; заставку и логотип — `rumb-scripts/make-icon.py`. Отчёты о сбоях на osmand.net
 не отправляются — только «Поделиться».
